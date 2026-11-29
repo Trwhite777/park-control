@@ -27,5 +27,5 @@ public abstract class  Vehiculo {
         this.marca = marca;
     }
 
-    public abstract int getTarifaPorHora();
+    public abstract double getTarifaPorMinuto();
 }
