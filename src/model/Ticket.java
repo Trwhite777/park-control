@@ -12,6 +12,12 @@ public class Ticket {
     double valorTotal;
     boolean estadoTicket = true;
 
+    public Ticket(String numero, Vehiculo vehiculo, LocalDateTime horaEntrada) {
+        this.numero = numero;
+        this.vehiculo = vehiculo;
+        this.horaEntrada = horaEntrada;
+    }
+
     public static DateTimeFormatter getFormato() {
         return formato;
     }
@@ -68,23 +74,22 @@ public class Ticket {
         return estadoTicket;
     }
 
-    public void setEstadoTicket(boolean estadoTicket) {
-        this.estadoTicket = estadoTicket;
+    public void cerrarTicket() {
+        this.estadoTicket = false;
     }
 
-    public long calcularDuracion() { 
+    public void calcularDuracion() { 
         // cerramos la hora de entrada y usamos el metodo de duration para calcular la duracion
         setHoraSalida(LocalDateTime.now());
         setDuration(horaEntrada,horaSalida);
-        calcularValorTotal();
-        setEstadoTicket(false);
+        cerrarTicket();
     }
 
     public void calcularValorTotal () {
         // recibe la duracion por minutos y calcula
         final int MINUTO_A_HORA = 60;
         if (duration.toMinutes()>MINUTO_A_HORA) {
-            setValorTotal(duration.toMinutes()*vehiculo.getTarifaPorHora());
+            setValorTotal(duration.toMinutes()*vehiculo.getTarifaPorMinuto());
         } else {
             // recivbe un cero por que segun las horas de negocio son cero
             setValorTotal(0);
@@ -98,6 +103,5 @@ public class Ticket {
         //int segundos = getDuration().toSecondsPart();
         //System.out.printf("Tiempo total: %d días, %d horas, %d minutos y %d segundos%n",
         //dias, horas, minutos, segundos);
-
 
 }
