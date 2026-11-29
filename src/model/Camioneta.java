@@ -1,12 +1,12 @@
 public class Camioneta extends Vehiculo {
-    private static final int TARIFA_CAMIONETA = 20000;
+    private static final double TARIFA_CAMIONETA = 333.33;
 
     public Camioneta(String placa, String marca) {
         super(placa, marca);
     }
 
     @Override
-    public int getTarifaPorHora() {
+    public double getTarifaPorMinuto() {
         return TARIFA_CAMIONETA;
     }
 
