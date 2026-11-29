@@ -1,0 +1,119 @@
+package com.parkcontrol.service;
+
+import com.parkcontrol.exception.*;
+import com.parkcontrol.model.*;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+public class ParqueaderoService {
+
+    private final int capacidadMaxima;
+    private final Map<String, Ticket> activosPorPlaca;
+    private final List<Ticket> historialSalidas;
+
+    public ParqueaderoService(int capacidadMaxima) {
+        if (capacidadMaxima <= 0) {
+            throw new IllegalArgumentException("La capacidad máxima debe ser mayor a cero.");
+        }
+        this.capacidadMaxima = capacidadMaxima;
+        this.activosPorPlaca = new LinkedHashMap<>();
+        this.historialSalidas = new ArrayList<>();
+    }
+
+    public Ticket registrarEntrada(Vehiculo vehiculo) throws ParqueaderoException {
+        if (vehiculo == null) {
+            throw new PlacaInvalidaException("El vehículo no puede ser nulo.");
+        }
+
+        String placaNormalizada = normalizarYValidarPlaca(vehiculo.getPlaca());
+
+        if (activosPorPlaca.containsKey(placaNormalizada)) {
+            throw new VehiculoYaRegistradoException(
+                    "El vehículo con placa " + placaNormalizada + " ya se encuentra dentro del parqueadero."
+            );
+        }
+
+        if (activosPorPlaca.size() >= capacidadMaxima) {
+            throw new ParqueaderoLlenoException("El parqueadero ha alcanzado su capacidad máxima.");
+        }
+
+        String numeroTicket = generarNumeroTicket();
+        Ticket nuevoTicket = new Ticket(numeroTicket, vehiculo, LocalDateTime.now());
+        activosPorPlaca.put(placaNormalizada, nuevoTicket);
+
+        return nuevoTicket;
+    }
+
+    public Ticket registrarSalida(String placa) throws ParqueaderoException {
+        String placaNormalizada = normalizarYValidarPlaca(placa);
+
+        Ticket ticket = activosPorPlaca.remove(placaNormalizada);
+        if (ticket == null) {
+            throw new VehiculoNoEncontradoException(
+                    "No se encontró ningún vehículo activo con la placa " + placaNormalizada + "."
+            );
+        }
+
+        ticket.cerrar(LocalDateTime.now());
+        historialSalidas.add(ticket);
+
+        return ticket;
+    }
+
+    public Disponibilidad consultarDisponibilidad() {
+        int espaciosOcupados = activosPorPlaca.size();
+        int cuposLibres = capacidadMaxima - espaciosOcupados;
+        return new Disponibilidad(capacidadMaxima, espaciosOcupados, cuposLibres);
+    }
+
+    public Ticket buscarPorPlaca(String placa) throws ParqueaderoException {
+        String placaNormalizada = normalizarYValidarPlaca(placa);
+
+        Ticket ticket = activosPorPlaca.get(placaNormalizada);
+        if (ticket == null) {
+            throw new VehiculoNoEncontradoException(
+                    "No se encontró ningún vehículo activo con la placa " + placaNormalizada + "."
+            );
+        }
+
+        return ticket;
+    }
+
+    public List<Ticket> listarActivos() {
+        return new ArrayList<>(activosPorPlaca.values());
+    }
+
+    public ReporteRecaudo generarReportes() {
+        ReporteRecaudo reporte = new ReporteRecaudo();
+        for (Ticket ticket : historialSalidas) {
+            reporte.agregarSalida(ticket);
+        }
+        return reporte;
+    }
+
+    private String normalizarYValidarPlaca(String placa) throws PlacaInvalidaException {
+        if (placa == null || placa.trim().isEmpty()) {
+            throw new PlacaInvalidaException("La placa no puede estar vacía.");
+        }
+
+        String normalizada = placa.trim().toUpperCase().replaceAll("\\s+", "");
+
+       
+        if (!normalizada.matches("^[A-Z0-9]{5,7}$")) {
+            throw new PlacaInvalidaException(
+                    "Formato de placa inválido: '" + placa + "'. Debe tener entre 5 y 7 caracteres alfanuméricos."
+            );
+        }
+
+        return normalizada;
+    }
+
+    private String generarNumeroTicket() {
+        return "TCK-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+    }
+}
