@@ -4,6 +4,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.Duration; 
 public class Ticket {
     static DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+    String tipoVehiculo;
     String numero;
     Vehiculo vehiculo;
     LocalDateTime horaEntrada;
@@ -76,6 +77,10 @@ public class Ticket {
 
     public void cerrarTicket() {
         this.estadoTicket = false;
+    }
+
+    public String getTipoVehiculo() {
+        return tipoVehiculo;
     }
 
     public void calcularDuracion() { 
