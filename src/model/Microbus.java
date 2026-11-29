@@ -1,12 +1,14 @@
+package model;
+
 public class Microbus extends Vehiculo {
-    private static final int TARIFA_MICROBUS = 22000;
+    private static final double TARIFA_MICROBUS = 366.67;
 
     public Microbus(String placa, String marca) {
         super(placa, marca);
     }
 
     @Override
-    public int getTarifaPorHora() {
+    public double getTarifaPorMinuto() {
         return TARIFA_MICROBUS;
     }
 
