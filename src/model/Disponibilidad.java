@@ -1,3 +1,5 @@
+package model;
+
 public class Disponibilidad {
     static final int CAPACIDADMAXIMAMOTOS = 50;
     static final int CAPACIDADMAXIMACARROS = 30;

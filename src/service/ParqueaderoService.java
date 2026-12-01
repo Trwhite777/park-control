@@ -1,5 +1,6 @@
 package service;
 
+
 import model.Ticket;
 import model.Bicicleta;
 import model.Camioneta;
@@ -22,38 +23,34 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-// Logica de negocio del parqueadero.
-// Persistencia: los tickets activos y el historial viven solo en memoria y se pierden
-// al cerrar el programa. Lo unico que se guarda en archivo es la exportacion del
-// historial a CSV (ver exportarHistorialCsv).
-
 public class ParqueaderoService {
+
+    // Capacidades máximas por tipo de vehículo
+    public static final int CAPACIDADMAXIMACARROS = 30;
+    public static final int CAPACIDADMAXIMAMICROBUSES = 10;
+    public static final int CAPACIDADMAXIMAMOTOS= 50;
+    public static final int CAPACIDADMAXIMABICICLETAS = 20;
 
     private static final Pattern PATRON_PLACA = Pattern.compile("^[A-Z]{3}[0-9]{2}[0-9A-Z]$");
     private static final int NUMERO_TICKET_INICIAL = 1;
     private static final int NUMERO_TICKET_MAXIMO = 10_000;
-    private static final String FORMATO_NUMERO_TICKET = "%05d";
+    private static final String FORMATO_NUMERO_TICKET = "%04d";
     private static final String SEPARADOR_CSV = ";";
     private static final String ENCABEZADO_CSV =
             "ticket;placa;tipo;marca;entrada;salida;valor";
 
     private static final String MSG_VEHICULO_NO_ENCONTRADO =
-            "No se encontro ningun vehiculo activo con la placa %s.";
+            "No se encontró ningún vehículo activo con la placa %s.";
     private static final String MSG_VEHICULO_DUPLICADO =
-            "El vehiculo con placa %s ya se encuentra dentro del parqueadero.";
+            "El vehículo con placa %s ya se encuentra dentro del parqueadero.";
     private static final String MSG_PLACA_INVALIDA =
-            "Formato de placa invalido: '%s'. Debe tener 6 caracteres (ej. ABC123 o ABC12D).";
+            "Formato de placa inválido: '%s'. Debe tener 6 caracteres (ej. ABC123 o ABC12D).";
 
-    private final int capacidadMaxima;
     private final Map<String, Ticket> activosPorPlaca;
     private final List<Ticket> historialSalidas;
     private int contadorTickets;
 
-    public ParqueaderoService (int capacidadMaxima) {
-        if (capacidadMaxima <= 0) {
-            throw new IllegalArgumentException("La capacidad maxima debe ser mayor a cero.");
-        }
-        this.capacidadMaxima = capacidadMaxima;
+    public ParqueaderoService() {
         this.activosPorPlaca = new LinkedHashMap<>();
         this.historialSalidas = new ArrayList<>();
         this.contadorTickets = NUMERO_TICKET_INICIAL;
@@ -61,10 +58,9 @@ public class ParqueaderoService {
 
     public synchronized Ticket registrarEntrada(Vehiculo vehiculo) {
         if (vehiculo == null) {
-            throw new IllegalArgumentException("El vehiculo no puede ser nulo.");
+            throw new IllegalArgumentException("El vehículo no puede ser nulo.");
         }
 
-        // Las bicicletas no tienen placa solo se normaliza, no se valida el formato.
         String placaNormalizada = (vehiculo instanceof Bicicleta)
                 ? normalizar(vehiculo.getPlaca())
                 : normalizarYValidarPlaca(vehiculo.getPlaca());
@@ -73,8 +69,14 @@ public class ParqueaderoService {
             throw new IllegalStateException(String.format(MSG_VEHICULO_DUPLICADO, placaNormalizada));
         }
 
-        if (activosPorPlaca.size() >= capacidadMaxima) {
-            throw new IllegalStateException("El parqueadero ha alcanzado su capacidad maxima.");
+        // Verifica cupo específico según el tipo de vehículo
+        int capacidadTipo = obtenerCapacidadPorVehiculo(vehiculo);
+        int ocupadosTipo = contarOcupadosPorCategoria(obtenerCategoriaCupo(vehiculo));
+
+        if (ocupadosTipo >= capacidadTipo) {
+            throw new IllegalStateException(
+                    "No hay cupos disponibles para " + obtenerCategoriaCupo(vehiculo) + "."
+            );
         }
 
         vehiculo.setPlaca(placaNormalizada);
@@ -90,39 +92,55 @@ public class ParqueaderoService {
 
         ticket.cerrarTicket();
 
-        
-
-        // Primero se calcula todo si algo falla el ticket sigue activo.
-        ticket.calcularDuracion();
-        ticket.calcularValorTotal();
-
         activosPorPlaca.remove(ticket.getVehiculo().getPlaca());
         historialSalidas.add(ticket);
 
         return ticket;
     }
 
-    public synchronized Ticket buscarPorPlaca(String placa) {
+    public Ticket buscarPorPlaca(String placa) {
         return obtenerTicketActivo(placa);
     }
 
-    public synchronized List<Ticket> listarActivos() {
+    public List<Ticket> listarActivos() {
         return new ArrayList<>(activosPorPlaca.values());
     }
 
-    public synchronized int consultarCapacidadMaxima() {
-        return capacidadMaxima;
+    // ---- Disponibilidad Total y por Tipo ----
+
+    public int consultarCapacidadMaxima() {
+        return CAPACIDADMAXIMACARROS + CAPACIDADMAXIMABICICLETAS + CAPACIDADMAXIMAMICROBUSES + CAPACIDADMAXIMAMOTOS;
     }
 
-    public synchronized int consultarEspaciosOcupados() {
+    public int consultarEspaciosOcupados() {
         return activosPorPlaca.size();
     }
 
-    public synchronized int consultarCuposLibres() {
-        return capacidadMaxima - activosPorPlaca.size();
+    public int consultarCuposLibres() {
+        return consultarCapacidadMaxima() - activosPorPlaca.size();
     }
 
-    //  Reportes 
+    /** Devuelve los cupos libres agrupados por categoría (Carros, Microbuses, Motos, Bicicletas). */
+    public Map<String, Integer> consultarCuposLibresPorTipo() {
+        Map<String, Integer> libres = new LinkedHashMap<>();
+        libres.put("Carros", CAPACIDADMAXIMACARROS - contarOcupadosPorCategoria("Carros"));
+        libres.put("Microbuses", CAPACIDADMAXIMAMICROBUSES - contarOcupadosPorCategoria("Microbuses"));
+        libres.put("Motos", CAPACIDADMAXIMAMOTOS - contarOcupadosPorCategoria("Motos"));
+        libres.put("Bicicletas", CAPACIDADMAXIMABICICLETAS - contarOcupadosPorCategoria("Bicicletas"));
+        return libres;
+    }
+
+    /** Devuelve los espacios ocupados agrupados por categoría. */
+    public synchronized Map<String, Integer> consultarOcupadosPorTipo() {
+        Map<String, Integer> ocupados = new LinkedHashMap<>();
+        ocupados.put("Carros", contarOcupadosPorCategoria("Carros"));
+        ocupados.put("Microbuses", contarOcupadosPorCategoria("Microbuses"));
+        ocupados.put("Motos", contarOcupadosPorCategoria("Motos"));
+        ocupados.put("Bicicletas", contarOcupadosPorCategoria("Bicicletas"));
+        return ocupados;
+    }
+
+    // ---- Reportes ----
 
     public synchronized ReporteRecaudo generarReportes() {
         ReporteRecaudo reporte = new ReporteRecaudo();
@@ -132,7 +150,6 @@ public class ParqueaderoService {
         return reporte;
     }
 
-    //Cantidad de vehiculos activos agrupados por tipo 
     public synchronized Map<String, Integer> contarActivosPorTipo() {
         Map<String, Integer> conteo = new LinkedHashMap<>();
         for (Ticket ticket : activosPorPlaca.values()) {
@@ -141,7 +158,6 @@ public class ParqueaderoService {
         return conteo;
     }
 
-    // Dinero recaudado agrupado por tipo de vehiculo, segun el historial de salidas.
     public synchronized Map<String, Double> calcularRecaudoPorTipo() {
         Map<String, Double> recaudo = new LinkedHashMap<>();
         for (Ticket ticket : historialSalidas) {
@@ -150,17 +166,16 @@ public class ParqueaderoService {
         return recaudo;
     }
 
-    // Guarda el historial de salidas en un archivo CSV. 
     public synchronized void exportarHistorialCsv(String ruta) {
         if (ruta == null || ruta.trim().isEmpty()) {
-            throw new IllegalArgumentException("La ruta del archivo no puede estar vacia.");
+            throw new IllegalArgumentException("La ruta del archivo no puede estar vacía.");
         }
 
         try (BufferedWriter escritor = Files.newBufferedWriter(Paths.get(ruta.trim()))) {
-            escritor.write(ENCABEZADO_CSV);// escribe los titulos
-            escritor.newLine();// salto de linea
+            escritor.write(ENCABEZADO_CSV);
+            escritor.newLine();
             for (Ticket ticket : historialSalidas) {
-                escritor.write(construirLineaCsv(ticket));// una linea por ticket
+                escritor.write(construirLineaCsv(ticket));
                 escritor.newLine();
             }
         } catch (IOException | InvalidPathException e) {
@@ -169,7 +184,43 @@ public class ParqueaderoService {
         }
     }
 
-    // Busqueda y validaciones internas 
+    // ---- Métodos auxiliares ----
+
+    private int obtenerCapacidadPorVehiculo(Vehiculo vehiculo) {
+        if (vehiculo instanceof Carro || vehiculo instanceof Camioneta) {
+            return CAPACIDADMAXIMACARROS;
+        } else if (vehiculo instanceof Microbus) {
+            return CAPACIDADMAXIMAMICROBUSES;
+        } else if (vehiculo instanceof Moto) {
+            return CAPACIDADMAXIMAMOTOS;
+        } else if (vehiculo instanceof Bicicleta) {
+            return CAPACIDADMAXIMABICICLETAS;
+        }
+        throw new IllegalArgumentException("Tipo de vehículo no soportado.");
+    }
+
+    private String obtenerCategoriaCupo(Vehiculo vehiculo) {
+        if (vehiculo instanceof Carro || vehiculo instanceof Camioneta) {
+            return "Carros";
+        } else if (vehiculo instanceof Microbus) {
+            return "Microbuses";
+        } else if (vehiculo instanceof Moto) {
+            return "Motos";
+        } else if (vehiculo instanceof Bicicleta) {
+            return "Bicicletas";
+        }
+        return "Otros";
+    }
+
+    private int contarOcupadosPorCategoria(String categoria) {
+        int contador = 0;
+        for (Ticket ticket : activosPorPlaca.values()) {
+            if (obtenerCategoriaCupo(ticket.getVehiculo()).equals(categoria)) {
+                contador++;
+            }
+        }
+        return contador;
+    }
 
     private Ticket obtenerTicketActivo(String placa) {
         String placaNormalizada = normalizar(placa);
@@ -183,7 +234,7 @@ public class ParqueaderoService {
 
     private String normalizar(String placa) {
         if (placa == null || placa.trim().isEmpty()) {
-            throw new IllegalArgumentException("La placa no puede estar vacia.");
+            throw new IllegalArgumentException("La placa no puede estar vacía.");
         }
         return placa.replaceAll("\\s+", "").toUpperCase(Locale.ROOT);
     }
@@ -212,12 +263,11 @@ public class ParqueaderoService {
                 String.valueOf(ticket.getValorTotal()));
     }
 
-    //Genera numeros consecutivos de 00001 a 10000 
     private String generarNumeroTicket() {
         if (contadorTickets > NUMERO_TICKET_MAXIMO) {
             throw new IllegalStateException(
-                    "Se agotaron los numeros de ticket (maximo " + NUMERO_TICKET_MAXIMO + ").");
+                    "Se agotaron los números de ticket (máximo " + NUMERO_TICKET_MAXIMO + ").");
         }
-        return String.format(FORMATO_NUMERO_TICKET, contadorTickets++);
+        return String.format(FORMATO_NUMERO_TICKET, contadorTickets);
     }
-}
+    }
