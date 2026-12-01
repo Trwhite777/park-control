@@ -6,10 +6,10 @@ public class Disponibilidad {
     static final int CAPACIDADMAXIMABICICLETAS = 20;
     static final int CAPACIDADMAXIMAMICROBUSES = 10;
 
-    static int cantidadMotos = 0;
-    static int cantidadCarros = 0;
-    static int cantidadBicicletas = 0;
-    static int cantidadMicrobuses = 0;
+    private  int cantidadMotos = 0;
+    private  int cantidadCarros = 0;
+    private  int cantidadBicicletas = 0;
+    private  int cantidadMicrobuses = 0;
 
     static public void reportarDisponibilidad() {
         System.out.println("Disponibilidad de parqueo:");
@@ -35,5 +35,35 @@ public class Disponibilidad {
         }
     }
 
+    public static int getCantidadMotos() {
+        return cantidadMotos;
+    }
 
+    public static void setCantidadMotos(int cantidadMotos) {
+       this.cantidadMotos = cantidadMotos;
+    }
+
+    public static int getCantidadCarros() {
+        return cantidadCarros;
+    }
+
+    public static void setCantidadCarros(int cantidadCarros) {
+        this.cantidadCarros = cantidadCarros;
+    }
+
+    public static int getCantidadBicicletas() {
+        return cantidadBicicletas;
+    }
+
+    public static void setCantidadBicicletas(int cantidadBicicletas) {
+        this.cantidadBicicletas = cantidadBicicletas;
+    }
+
+    public int getCantidadMicrobuses() {
+        return cantidadMicrobuses;
+    }
+
+    public void setCantidadMicrobuses(int cantidadMicrobuses) {
+        this.cantidadMicrobuses = cantidadMicrobuses;
+    }
 }
