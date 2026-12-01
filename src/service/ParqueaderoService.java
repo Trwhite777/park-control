@@ -1,6 +1,13 @@
 package service;
 
-import model.*;
+import model.Ticket;
+import model.Bicicleta;
+import model.Camioneta;
+import model.Carro;
+import model.Microbus;
+import model.Moto;
+import model.Vehiculo;
+import model.ReporteRecaudo;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -42,7 +49,7 @@ public class ParqueaderoService {
     private final List<Ticket> historialSalidas;
     private int contadorTickets;
 
-    public ParqueaderoService(int capacidadMaxima) {
+    public ParqueaderoService (int capacidadMaxima) {
         if (capacidadMaxima <= 0) {
             throw new IllegalArgumentException("La capacidad maxima debe ser mayor a cero.");
         }
@@ -80,6 +87,10 @@ public class ParqueaderoService {
 
     public synchronized Ticket registrarSalida(String placa) {
         Ticket ticket = obtenerTicketActivo(placa);
+
+        ticket.cerrarTicket();
+
+        
 
         // Primero se calcula todo si algo falla el ticket sigue activo.
         ticket.calcularDuracion();
