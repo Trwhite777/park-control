@@ -20,7 +20,7 @@ public class Disponibilidad {
     }
 
     public boolean consultarDisponibilidad(String tipoVehiculo) {
-        switch (tipoVehiculo.toLowerCase()) {
+        switch (tipoVehiculo) {
             case "Moto":
                 return getCantidadMotos() < CAPACIDADMAXIMAMOTOS;
             case "Carro":

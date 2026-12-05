@@ -39,9 +39,35 @@ public class ParqueaderoService {
         this.historialSalidas = new ArrayList<>();
     }
 
-    public synchronized Ticket registrarEntrada(Vehiculo vehiculo) {
-        if (vehiculo == null) {
-            throw new IllegalArgumentException("El vehículo no puede ser nulo.");
+    public  Ticket registrarEntrada(String placa, String marca, String tipoVehiculo) {
+        if (placa.isEmpty() || marca.isEmpty()) {
+            throw new IllegalArgumentException("La placa y la marca no pueden estar vacías.");
+        }
+
+        if (placa.isEmpty() || marca.isEmpty()) {
+            throw new IllegalArgumentException("La placa y la marca no pueden estar vacías.");
+        }
+
+        if (!PATRON_PLACA.matcher(placa).matches()) {
+            throw new IllegalArgumentException(String.format(MSG_PLACA_INVALIDA, placa));
+        }
+
+        Vehiculo vehiculo = null;
+        switch (tipoVehiculo) {
+            case "Moto":
+                vehiculo = new Moto(placa, marca);
+                break;
+            case "Carro":
+                vehiculo = new Carro(placa, marca);
+                break;
+            case "Bicicleta":
+                vehiculo = new Bicicleta(placa, marca);
+                break;
+            case "Microbus":
+                vehiculo = new Microbus(placa, marca);
+                break;
+            default:
+                throw new IllegalArgumentException("Tipo de vehículo no reconocido: " + tipoVehiculo);
         }
 
         String placaNormalizada = (vehiculo instanceof Bicicleta)
@@ -52,11 +78,8 @@ public class ParqueaderoService {
             throw new IllegalStateException(String.format(MSG_VEHICULO_DUPLICADO, placaNormalizada));
         }
 
-        // Verifica cupo específico según el tipo de vehículo
-        int capacidadTipo = obtenerCapacidadPorVehiculo(vehiculo);
-        int ocupadosTipo = contarOcupadosPorCategoria(obtenerCategoriaCupo(vehiculo));
 
-        if (ocupadosTipo >= capacidadTipo) {
+        if (disponibilidad.consultarDisponibilidad(vehiculo.getTipo())) {
             throw new IllegalStateException(
                     "No hay cupos disponibles para " + obtenerCategoriaCupo(vehiculo) + "."
             );
@@ -70,7 +93,7 @@ public class ParqueaderoService {
         return nuevoTicket;
     }
 
-    public synchronized Ticket registrarSalida(String placa) {
+    public Ticket registrarSalida(String placa) {
         Ticket ticket = obtenerTicketActivo(placa);
 
         ticket.cerrarTicket();
@@ -107,7 +130,7 @@ public class ParqueaderoService {
 
     // ---- Reportes ----
 
-    public synchronized ReporteRecaudo generarReportes() {
+    public  ReporteRecaudo generarReportes() {
         ReporteRecaudo reporte = new ReporteRecaudo();
         for (Ticket ticket : historialSalidas) {
             reporte.agregarSalida(ticket);
@@ -115,7 +138,7 @@ public class ParqueaderoService {
         return reporte;
     }
 
-    public synchronized Map<String, Integer> contarActivosPorTipo() {
+    public Map<String, Integer> contarActivosPorTipo() {
         Map<String, Integer> conteo = new LinkedHashMap<>();
         for (Ticket ticket : activosPorPlaca.values()) {
             conteo.merge(nombreTipo(ticket), 1, Integer::sum);
@@ -123,7 +146,7 @@ public class ParqueaderoService {
         return conteo;
     }
 
-    public synchronized Map<String, Double> calcularRecaudoPorTipo() {
+    public  Map<String, Double> calcularRecaudoPorTipo() {
         Map<String, Double> recaudo = new LinkedHashMap<>();
         for (Ticket ticket : historialSalidas) {
             recaudo.merge(nombreTipo(ticket), ticket.getValorTotal(), Double::sum);
@@ -131,7 +154,7 @@ public class ParqueaderoService {
         return recaudo;
     }
 
-    public synchronized void exportarHistorialCsv(String ruta) {
+    public  void exportarHistorialCsv(String ruta) {
         if (ruta == null || ruta.trim().isEmpty()) {
             throw new IllegalArgumentException("La ruta del archivo no puede estar vacía.");
         }
@@ -151,9 +174,6 @@ public class ParqueaderoService {
 
     // ---- Métodos auxiliares ----
 
-    private int obtenerCapacidadPorVehiculo(Vehiculo vehiculo) {
-        disponibilidad.consultarDisponibilidad(obtenerCategoriaCupo(vehiculo));
-    }
 
     private String obtenerCategoriaCupo(Vehiculo vehiculo) {
         if (vehiculo instanceof Carro || vehiculo instanceof Camioneta) {
