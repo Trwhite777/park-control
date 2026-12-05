@@ -13,6 +13,7 @@ public class Bicicleta extends Vehiculo {
         return TARIFA_BICICLETA;
     }
 
+    @Override
     public String getTipo() {
         return TIPO;
     }

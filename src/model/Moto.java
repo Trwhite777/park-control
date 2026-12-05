@@ -12,6 +12,7 @@ public class Moto extends Vehiculo {
         return TARIFA_MOTO;
     }
 
+    @Override
     public String getTipo() {
         return TIPO;
     }

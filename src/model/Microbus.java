@@ -13,6 +13,8 @@ public class Microbus extends Vehiculo {
         return TARIFA_MICROBUS;
     }
 
+    
+    @Override
     public String getTipo() {
         return TIPO;
     }

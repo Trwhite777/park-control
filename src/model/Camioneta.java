@@ -12,6 +12,7 @@ public class Camioneta extends Vehiculo {
         return TARIFA_CAMIONETA;
     }
 
+    @Override
     public String getTipo() {
         return TIPO;
     }

@@ -36,7 +36,7 @@ public class ParqueaderoService {
 
     public ParqueaderoService() {
         this.activosPorPlaca = new LinkedHashMap<>();
-        this.historialSalidas = new ArrayList<>();0
+        this.historialSalidas = new ArrayList<>();
     }
 
     public synchronized Ticket registrarEntrada(Vehiculo vehiculo) {
@@ -205,7 +205,7 @@ public class ParqueaderoService {
     }
 
     private String nombreTipo(Ticket ticket) {
-        return ticket.getVehiculo().getClass().getSimpleName();
+        return ticket.getVehiculo().getTipo();
     }
 
     private String construirLineaCsv(Ticket ticket) {
