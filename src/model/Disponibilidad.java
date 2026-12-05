@@ -11,51 +11,53 @@ public class Disponibilidad {
     private  int cantidadBicicletas = 0;
     private  int cantidadMicrobuses = 0;
 
-    static public void reportarDisponibilidad() {
+    public void reportarDisponibilidad() {
         System.out.println("Disponibilidad de parqueo:");
-        System.out.println("Motos: " + (CAPACIDADMAXIMAMOTOS - cantidadMotos) + " disponibles");
-        System.out.println("Carros: " + (CAPACIDADMAXIMACARROS - cantidadCarros) + " disponibles");
-        System.out.println("Bicicletas: " + (CAPACIDADMAXIMABICICLETAS - cantidadBicicletas) + " disponibles");
-        System.out.println("Microbuses: " + (CAPACIDADMAXIMAMICROBUSES - cantidadMicrobuses) + " disponibles");
+        System.out.println("Motos: " + (CAPACIDADMAXIMAMOTOS - getCantidadMotos()) + " disponibles");
+        System.out.println("Carros: " + (CAPACIDADMAXIMACARROS - getCantidadCarros()) + " disponibles");
+        System.out.println("Bicicletas: " + (CAPACIDADMAXIMABICICLETAS - getCantidadBicicletas()) + " disponibles");
+        System.out.println("Microbuses: " + (CAPACIDADMAXIMAMICROBUSES - getCantidadMicrobuses()) + " disponibles");
     }
 
-    static public boolean consultarDisponibilidad(String tipoVehiculo) {
+    public boolean consultarDisponibilidad(String tipoVehiculo) {
         switch (tipoVehiculo.toLowerCase()) {
             case "moto":
-                return cantidadMotos < CAPACIDADMAXIMAMOTOS;
+                return getCantidadMotos() < CAPACIDADMAXIMAMOTOS;
             case "carro":
-                return cantidadCarros < CAPACIDADMAXIMACARROS;
+                return getCantidadCarros() < CAPACIDADMAXIMACARROS;
+            case "camioneta":
+                return getCantidadCarros() < CAPACIDADMAXIMACARROS;
             case "bicicleta":
-                return cantidadBicicletas < CAPACIDADMAXIMABICICLETAS;
+                return getCantidadBicicletas() < CAPACIDADMAXIMABICICLETAS;
             case "microbus":
-                return cantidadMicrobuses < CAPACIDADMAXIMAMICROBUSES;
+                return getCantidadMicrobuses() < CAPACIDADMAXIMAMICROBUSES;
             default:
                 System.out.println("Tipo de vehículo no reconocido.");
                 return false;
         }
     }
 
-    public static int getCantidadMotos() {
+    public  int getCantidadMotos() {
         return cantidadMotos;
     }
 
-    public static void setCantidadMotos(int cantidadMotos) {
+    public void setCantidadMotos(int cantidadMotos) {
        this.cantidadMotos = cantidadMotos;
     }
 
-    public static int getCantidadCarros() {
+    public  int getCantidadCarros() {
         return cantidadCarros;
     }
 
-    public static void setCantidadCarros(int cantidadCarros) {
+    public void setCantidadCarros(int cantidadCarros) {
         this.cantidadCarros = cantidadCarros;
     }
 
-    public static int getCantidadBicicletas() {
+    public int getCantidadBicicletas() {
         return cantidadBicicletas;
     }
 
-    public static void setCantidadBicicletas(int cantidadBicicletas) {
+    public void setCantidadBicicletas(int cantidadBicicletas) {
         this.cantidadBicicletas = cantidadBicicletas;
     }
 
