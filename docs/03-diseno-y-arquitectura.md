@@ -8,46 +8,35 @@
 
 ## Arquitectura Multicapa
 
+## Estructura Principal del Proyecto
+
 ```text
 park-control/
-├── docs/
+├── docs/                                           
 │   ├── evidencias/
 │   ├── uml/
-|   |   ├──Copia de Diagrama UML-2026.drawio (1).png
-|   |   └──diagrama-clase-editable
-|   |
+│   │   ├── Copia de Diagrama UML-2026.drawio (3).png
+│   │   └── diagrama-clase-editable.xml
 │   ├── 01-planeacion.md
 │   ├── 02-requisitos-y-analisis.md
 │   ├── 03-diseno-y-arquitectura.md
 │   ├── 04-pruebas.md
 │   └── 05-mantenimiento.md
-├── src/
-│   ├── app/
-│   │   └── ParqueaderoApp.java
-│   ├── model/
-│   │   ├── Vehiculo.java
+├── src/                                            
+│   ├── app/                                      
+│   ├── model/                                     
 │   │   ├── Bicicleta.java
 │   │   ├── Camioneta.java
 │   │   ├── Carro.java
+│   │   ├── Disponibilidad.java
 │   │   ├── Microbus.java
 │   │   ├── Moto.java
+│   │   ├── ReporteRecaudo.java
 │   │   ├── Ticket.java
-│   │   ├── EstadoTicket.java
-│   │   ├── Disponibilidad.java
-│   │   └── ReporteRecaudo.java
-│   ├── repository/
-│   │   └── ParqueaderoRepository.java
-│   ├── service/
+│   │   └── Vehiculo.java
+│   ├── repository/                               
+│   ├── service/                                    
 │   │   └── ParqueaderoService.java
-│   ├── view/
-│   │   └── ParqueaderoUI.java
-│   └── exception/
-│       ├── ParqueaderoException.java
-│       ├── ParqueaderoLlenoException.java
-│       ├── VehiculoYaRegistradoException.java
-│       ├── VehiculoNoEncontradoException.java
-│       └── PlacaInvalidaException.java
+│   └── view/                                      
 ├── .gitignore
 └── README.md
-```
-
