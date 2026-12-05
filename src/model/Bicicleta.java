@@ -1,6 +1,7 @@
 package model;
 
 public class Bicicleta extends Vehiculo {
+    private static final String TIPO = "Bicicleta";
     private static final double TARIFA_BICICLETA = 10.00;
 
     public Bicicleta(String placa, String marca) {
@@ -10,6 +11,10 @@ public class Bicicleta extends Vehiculo {
     @Override
     public double getTarifaPorMinuto() {
         return TARIFA_BICICLETA;
+    }
+
+    public String getTipo() {
+        return TIPO;
     }
 
 }

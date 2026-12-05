@@ -1,6 +1,7 @@
 package model;
 
 public class Carro extends Vehiculo {
+    private static final String TIPO = "Carro";
     private static final double TARIFA_CARRO = 250.00;
 
     public Carro(String placa, String marca) {
@@ -12,4 +13,7 @@ public class Carro extends Vehiculo {
         return TARIFA_CARRO;
     }
 
+    public String getTipo() {
+        return TIPO;
+    }
 }

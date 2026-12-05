@@ -21,15 +21,15 @@ public class Disponibilidad {
 
     public boolean consultarDisponibilidad(String tipoVehiculo) {
         switch (tipoVehiculo.toLowerCase()) {
-            case "moto":
+            case "Moto":
                 return getCantidadMotos() < CAPACIDADMAXIMAMOTOS;
-            case "carro":
+            case "Carro":
                 return getCantidadCarros() < CAPACIDADMAXIMACARROS;
-            case "camioneta":
+            case "Camioneta":
                 return getCantidadCarros() < CAPACIDADMAXIMACARROS;
-            case "bicicleta":
+            case "Bicicleta":
                 return getCantidadBicicletas() < CAPACIDADMAXIMABICICLETAS;
-            case "microbus":
+            case "Microbus":
                 return getCantidadMicrobuses() < CAPACIDADMAXIMAMICROBUSES;
             default:
                 System.out.println("Tipo de vehículo no reconocido.");

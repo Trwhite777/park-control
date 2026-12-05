@@ -1,9 +1,5 @@
 package service;
-
-
-
 import model.*;
-
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -19,19 +15,13 @@ import java.util.regex.Pattern;
 
 public class ParqueaderoService {
 
-    // Capacidades máximas por tipo de vehículo
-    public static final int CAPACIDADMAXIMACARROS = 30;
-    public static final int CAPACIDADMAXIMAMICROBUSES = 10;
-    public static final int CAPACIDADMAXIMAMOTOS= 50;
-    public static final int CAPACIDADMAXIMABICICLETAS = 20;
-
+    private Disponibilidad disponibilidad = new Disponibilidad();
     private static final Pattern PATRON_PLACA = Pattern.compile("^[A-Z]{3}[0-9]{2}[0-9A-Z]$");
     private static final int NUMERO_TICKET_INICIAL = 1;
     private static final int NUMERO_TICKET_MAXIMO = 10_000;
     private static final String FORMATO_NUMERO_TICKET = "%04d";
     private static final String SEPARADOR_CSV = ";";
-    private static final String ENCABEZADO_CSV =
-            "ticket;placa;tipo;marca;entrada;salida;valor";
+    private static final String ENCABEZADO_CSV ="ticket;placa;tipo;marca;entrada;salida;valor";
 
     private static final String MSG_VEHICULO_NO_ENCONTRADO =
             "No se encontró ningún vehículo activo con la placa %s.";
@@ -46,8 +36,7 @@ public class ParqueaderoService {
 
     public ParqueaderoService() {
         this.activosPorPlaca = new LinkedHashMap<>();
-        this.historialSalidas = new ArrayList<>();
-        this.contadorTickets = NUMERO_TICKET_INICIAL;
+        this.historialSalidas = new ArrayList<>();0
     }
 
     public synchronized Ticket registrarEntrada(Vehiculo vehiculo) {
@@ -102,26 +91,8 @@ public class ParqueaderoService {
 
     // ---- Disponibilidad Total y por Tipo ----
 
-    public int consultarCapacidadMaxima() {
-        return CAPACIDADMAXIMACARROS + CAPACIDADMAXIMABICICLETAS + CAPACIDADMAXIMAMICROBUSES + CAPACIDADMAXIMAMOTOS;
-    }
-
     public int consultarEspaciosOcupados() {
         return activosPorPlaca.size();
-    }
-
-    public int consultarCuposLibres() {
-        return consultarCapacidadMaxima() - activosPorPlaca.size();
-    }
-
-    /** Devuelve los cupos libres agrupados por categoría (Carros, Microbuses, Motos, Bicicletas). */
-    public Map<String, Integer> consultarCuposLibresPorTipo() {
-        Map<String, Integer> libres = new LinkedHashMap<>();
-        libres.put("Carros", CAPACIDADMAXIMACARROS - contarOcupadosPorCategoria("Carros"));
-        libres.put("Microbuses", CAPACIDADMAXIMAMICROBUSES - contarOcupadosPorCategoria("Microbuses"));
-        libres.put("Motos", CAPACIDADMAXIMAMOTOS - contarOcupadosPorCategoria("Motos"));
-        libres.put("Bicicletas", CAPACIDADMAXIMABICICLETAS - contarOcupadosPorCategoria("Bicicletas"));
-        return libres;
     }
 
     /** Devuelve los espacios ocupados agrupados por categoría. */
@@ -181,16 +152,7 @@ public class ParqueaderoService {
     // ---- Métodos auxiliares ----
 
     private int obtenerCapacidadPorVehiculo(Vehiculo vehiculo) {
-        if (vehiculo instanceof Carro || vehiculo instanceof Camioneta) {
-            return CAPACIDADMAXIMACARROS;
-        } else if (vehiculo instanceof Microbus) {
-            return CAPACIDADMAXIMAMICROBUSES;
-        } else if (vehiculo instanceof Moto) {
-            return CAPACIDADMAXIMAMOTOS;
-        } else if (vehiculo instanceof Bicicleta) {
-            return CAPACIDADMAXIMABICICLETAS;
-        }
-        throw new IllegalArgumentException("Tipo de vehículo no soportado.");
+        disponibilidad.consultarDisponibilidad(obtenerCategoriaCupo(vehiculo));
     }
 
     private String obtenerCategoriaCupo(Vehiculo vehiculo) {
@@ -264,4 +226,5 @@ public class ParqueaderoService {
         }
         return String.format(FORMATO_NUMERO_TICKET, contadorTickets);
     }
-    }
+
+}
