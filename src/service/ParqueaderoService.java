@@ -1,14 +1,8 @@
 package service;
 
 
-import model.Ticket;
-import model.Bicicleta;
-import model.Camioneta;
-import model.Carro;
-import model.Microbus;
-import model.Moto;
-import model.Vehiculo;
-import model.ReporteRecaudo;
+
+import model.*;
 
 import java.io.BufferedWriter;
 import java.io.IOException;

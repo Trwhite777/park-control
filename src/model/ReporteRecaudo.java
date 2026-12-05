@@ -1,3 +1,5 @@
+package model;
+
 public class ReporteRecaudo {
     double totalRecaudo;
     int totalVehiculos;
