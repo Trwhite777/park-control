@@ -89,9 +89,7 @@ public class ParqueaderoService {
         Ticket ticket = obtenerTicketActivo(placa);
 
         ticket.cerrarTicket();
-
         
-
         // Primero se calcula todo si algo falla el ticket sigue activo.
         ticket.calcularDuracion();
         ticket.calcularValorTotal();
