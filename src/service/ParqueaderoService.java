@@ -26,16 +26,15 @@ public class ParqueaderoService {
 
 
     public  Ticket registrarEntrada (String placa, String marca, String tipoVehiculo) {
-
         while (true) {
          try {
+          placa = normalizarYValidarPlaca(placa, tipoVehiculo);
           if (!consultarDisponibilidad(tipoVehiculo)) {
           throw new ParqueaderollenoExepcion("No hay espacio suficiente");
          } 
          else if (consultarRegistroPorPlaca(placa)) {
           throw new VehiculoYaRegistradoExepcion(String.format(MSG_VEHICULO_DUPLICADO, placa));
          } else {
-            placa = normalizarYValidarPlaca(placa, tipoVehiculo);
             validarMarca(marca);
             break;
         }
@@ -79,6 +78,7 @@ public class ParqueaderoService {
         }
         Ticket nuevoTicket = new Ticket(generarNumeroTicket(), vehiculo, LocalDateTime.now());
         activosPorPlaca.put(placa, nuevoTicket);
+        disponibilidad.ocuparEspacio(tipoVehiculo);
         return nuevoTicket;
     }
 
@@ -86,6 +86,7 @@ public class ParqueaderoService {
         Ticket ticket = null;
         for (int i=0 ; i<3 ; i++) {
          try {
+            placa = normalizarFormatoPlaca(placa);
             ticket = obtenerTicketActivoPorPlaca(placa);
             break;
          } catch (VehiculoNoEncotradoExepcion e) {
@@ -95,7 +96,10 @@ public class ParqueaderoService {
                 System.out.println("Demasiados intentos fallidos intente nuevamente");
                 return null;
             }
-         } 
+         } catch (PlacaInvalidaExepcion e) {
+            System.out.println("mensaje : " + e.getMessage());
+            PlacaInvalidaExepcion.registrarNuevamentePlaca(placa);
+         }
         }
         ticket.cerrarTicket();
         reporteRecaudo.agregarSalida(ticket.getValorTotal());
@@ -137,7 +141,7 @@ public class ParqueaderoService {
 
     private String normalizarYValidarPlaca(String placa , String tipoVehiculo) throws PlacaInvalidaExepcion , DocumentoInvalidoExepcion{
         placa = normalizarFormatoPlaca(placa);
-        if (tipoVehiculo== "Bicicleta" && PATRON_NUMERO_DOCUMENTO.matcher(placa).matches()) {
+        if (!(tipoVehiculo== "Bicicleta" && PATRON_NUMERO_DOCUMENTO.matcher(placa).matches())) {
             throw new DocumentoInvalidoExepcion("El numero de documento es invalido");
         } else if (!((PATRON_PLACA.matcher(placa).matches() && tipoVehiculo != "Moto")  || (PATRON_PLACA_MOTO.matcher(placa).matches() && tipoVehiculo == "Moto")) ) {
             throw new PlacaInvalidaExepcion(String.format(MSG_PLACA_INVALIDA, placa));

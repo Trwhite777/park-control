@@ -3,7 +3,6 @@ import java.time.LocalDateTime;
 import java.time.Duration; 
 public class Ticket {
 
-    String tipoVehiculo;
     String numero;
     Vehiculo vehiculo;
     LocalDateTime horaEntrada;
@@ -75,7 +74,7 @@ public class Ticket {
     }
 
     public String getTipoVehiculo() {
-        return tipoVehiculo;
+        return vehiculo.getTipo();
     }
 
     public void calcularDuracion() { 
@@ -86,7 +85,7 @@ public class Ticket {
     public void calcularValorTotal () {
         // recibe la duracion por minutos y calcula
         final int MINUTO_A_HORA = 60;
-        if (duration.toMinutes()>MINUTO_A_HORA) {
+        if (duration.toMinutes()>=MINUTO_A_HORA) {
             setValorTotal(duration.toMinutes()*vehiculo.getTarifaPorMinuto());
         } else {
             // recivbe un cero por que segun las horas de negocio son cero
@@ -101,6 +100,9 @@ public class Ticket {
         int segundos = getDuration().toSecondsPart();
         this.duracion = String.format("Tiempo total: %d días, %d horas, %d minutos y %d segundos%n",
         dias, horas, minutos, segundos);
+    }
+    public String getDuracion () {
+        return duracion;
     }
 
     public void cerrarTicket() {
