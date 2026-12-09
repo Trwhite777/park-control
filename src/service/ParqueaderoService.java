@@ -65,6 +65,9 @@ public class ParqueaderoService {
             case "Carro":
                 vehiculo = new Carro(placa, marca);
                 break;
+            case "Camioneta":
+                vehiculo = new Camioneta(placa, marca);
+                break;    
             case "Bicicleta":
                 vehiculo = new Bicicleta(placa, marca);
                 break;

@@ -74,14 +74,19 @@ public class Disponibilidad {
         switch (tipoVehiculo) {
             case "Moto":
                 setCantidadMotos(cantidadMotos--);
+                break;
             case "Carro":
                 setCantidadCarros(cantidadCarros--);
+                break;
             case "Camioneta":
                 setCantidadCarros(cantidadCarros--);
+                break;
             case "Bicicleta":
                 setCantidadBicicletas(cantidadBicicletas--);
+                break;
             case "Microbus":
                 setCantidadMicrobuses(cantidadMicrobuses--);
+                break;
             default:
                 System.out.println("Tipo de vehículo no reconocido.");
         }
