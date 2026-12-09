@@ -1,26 +1,22 @@
 package model;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.time.Duration; 
 public class Ticket {
-    static DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+
     String tipoVehiculo;
     String numero;
     Vehiculo vehiculo;
     LocalDateTime horaEntrada;
-    LocalDateTime horaSalida;
+    LocalDateTime horaSalida;    
+    String duracion;
     Duration duration;
     double valorTotal;
-    boolean estadoTicket = true;
+    EstadoTicket estadoTicket = EstadoTicket.ACTIVO;
 
     public Ticket(String numero, Vehiculo vehiculo, LocalDateTime horaEntrada) {
         this.numero = numero;
         this.vehiculo = vehiculo;
         this.horaEntrada = horaEntrada;
-    }
-
-    public static DateTimeFormatter getFormato() {
-        return formato;
     }
 
     public String getNumero() {
@@ -75,19 +71,13 @@ public class Ticket {
         return estadoTicket;
     }
 
-    public void cerrarTicket() {
-        this.estadoTicket = false;
-    }
-
     public String getTipoVehiculo() {
         return tipoVehiculo;
     }
 
     public void calcularDuracion() { 
         // cerramos la hora de entrada y usamos el metodo de duration para calcular la duracion
-        setHoraSalida(LocalDateTime.now());
         setDuration(horaEntrada,horaSalida);
-        cerrarTicket();
     }
 
     public void calcularValorTotal () {
@@ -101,12 +91,21 @@ public class Ticket {
         }
     }
 
-    
-        //long dias = getDuration().toDaysPart();
-        //int horas = getDuration().toHoursPart();
-        //int minutos = getDuration().toMinutesPart();
-        //int segundos = getDuration().toSecondsPart();
-        //System.out.printf("Tiempo total: %d días, %d horas, %d minutos y %d segundos%n",
-        //dias, horas, minutos, segundos);
+    public void setDuracion() {
+        long dias = getDuration().toDaysPart();
+        int horas = getDuration().toHoursPart();
+        int minutos = getDuration().toMinutesPart();
+        int segundos = getDuration().toSecondsPart();
+        this.duracion = String.format("Tiempo total: %d días, %d horas, %d minutos y %d segundos%n",
+        dias, horas, minutos, segundos);
+    }
+
+    public void cerrarTicket() {
+        this.estadoTicket = EstadoTicket.CERRADO;
+        this.setHoraSalida(LocalDateTime.now());
+        this.setDuration(horaEntrada,horaSalida);
+        this.calcularValorTotal();
+        this.setDuracion();
+    }
 
 }

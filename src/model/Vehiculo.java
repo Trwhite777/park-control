@@ -5,7 +5,6 @@ public abstract class  Vehiculo {
     private String marca;
 
 
-
     public Vehiculo(String placa , String marca) {
         this.setPlaca(placa);
         this.setString(marca);
