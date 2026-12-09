@@ -16,7 +16,8 @@ import java.util.regex.Pattern;
 public class ParqueaderoService {
 
     private Disponibilidad disponibilidad = new Disponibilidad();
-    private static final Pattern PATRON_PLACA = Pattern.compile("^[A-Z]{3}[0-9]{2}[0-9A-Z]$");
+    private static final Pattern PATRON_PLACA = Pattern.compile("^[A-Z]{3}[0-9]{2}[A-Z]{1}$");
+    private static final Pattern PATRON_PLACA_MOTO = Pattern.compile("^[A-Z]{3}[0-9]{3}$");
     private static final int NUMERO_TICKET_INICIAL = 1;
     private static final int NUMERO_TICKET_MAXIMO = 10_000;
     private static final String FORMATO_NUMERO_TICKET = "%04d";
@@ -30,14 +31,10 @@ public class ParqueaderoService {
     private static final String MSG_PLACA_INVALIDA =
             "Formato de placa inválido: '%s'. Debe tener 6 caracteres (ej. ABC123 o ABC12D).";
 
-    private final Map<String, Ticket> activosPorPlaca;
-    private final List<Ticket> historialSalidas;
+    private final Map<String, Ticket> activosPorPlaca = new LinkedHashMap<>();
+    private final List<Ticket> historialSalidas = new ArrayList<>();
     private int contadorTickets;
 
-    public ParqueaderoService() {
-        this.activosPorPlaca = new LinkedHashMap<>();
-        this.historialSalidas = new ArrayList<>();
-    }
 
     public  Ticket registrarEntrada(String placa, String marca, String tipoVehiculo) {
         if (placa.isEmpty() || marca.isEmpty()) {
@@ -208,20 +205,17 @@ public class ParqueaderoService {
         return ticket;
     }
 
-    private String normalizar(String placa) {
-        if (placa == null || placa.trim().isEmpty()) {
-            throw new IllegalArgumentException("La placa no puede estar vacía.");
-        }
-        return placa.replaceAll("\\s+", "").toUpperCase(Locale.ROOT);
+    private String normalizarFormatoPlaca(String placa) {
+        return placa.trim().toUpperCase();
+        
     }
 
-    private String normalizarYValidarPlaca(String placa) {
-        String normalizada = normalizar(placa);
-
-        if (!PATRON_PLACA.matcher(normalizada).matches()) {
+    private String normalizarYValidarPlaca(String placa , String tipoVehiculo) {
+        placa = normalizarFormatoPlaca(placa);
+        if (!((PATRON_PLACA.matcher(placa).matches() && tipoVehiculo != "Moto")  || (PATRON_PLACA_MOTO.matcher(placa).matches() && tipoVehiculo == "Moto")) ) {
             throw new IllegalArgumentException(String.format(MSG_PLACA_INVALIDA, placa));
         }
-        return normalizada;
+        return placa;
     }
 
     private String nombreTipo(Ticket ticket) {
