@@ -27,14 +27,17 @@ public class ParqueaderoService {
 
     public  Ticket registrarEntrada (String placa, String marca, String tipoVehiculo) {
 
-        try {
+        while (true) {
+         try {
           if (!consultarDisponibilidad(tipoVehiculo)) {
           throw new ParqueaderollenoExepcion("No hay espacio suficiente");
-        } else if (consultarRegistroPorPlaca(placa)) {
+         } 
+         else if (consultarRegistroPorPlaca(placa)) {
           throw new VehiculoYaRegistradoExepcion(String.format(MSG_VEHICULO_DUPLICADO, placa));
-        } else {
-          placa = normalizarYValidarPlaca(placa, tipoVehiculo);
-          validarMarca(marca);
+         } else {
+            placa = normalizarYValidarPlaca(placa, tipoVehiculo);
+            validarMarca(marca);
+            break;
         }
         } catch (ParqueaderollenoExepcion e) {
             System.out.println("Mensaje " + e.getMessage());
@@ -44,9 +47,14 @@ public class ParqueaderoService {
             return null;
         } catch (PlacaInvalidaExepcion e) {
             System.out.println("Mensaje " + e.getMessage());
+            PlacaInvalidaExepcion.registrarNuevamentePlaca(PATRON_NUMERO_DOCUMENTO, placa);
         } catch (MarcaInvalidaExepcion e) {
             System.out.println("Mensaje " + e.getMessage());
             MarcaInvalidaExepcion.RegistrarNuevamenteMarca(marca);
+        } catch (DocumentoInvalidoExepcion  e) {
+            System.out.println("Mensaje " + e.getMessage());
+            DocumentoInvalidoExepcion.PreguntarNuevamenteDocumento(PATRON_NUMERO_DOCUMENTO, placa);
+        }   
         }
 
         Vehiculo vehiculo;
@@ -68,12 +76,24 @@ public class ParqueaderoService {
         }
         Ticket nuevoTicket = new Ticket(generarNumeroTicket(), vehiculo, LocalDateTime.now());
         activosPorPlaca.put(placa, nuevoTicket);
-
         return nuevoTicket;
     }
 
     public Ticket registrarSalida(String placa) {
-        Ticket ticket = obtenerTicketActivoPorPlaca(placa);
+        Ticket ticket = null;
+        for (int i=0 ; i<3 ; i++) {
+         try {
+            ticket = obtenerTicketActivoPorPlaca(placa);
+            break;
+         } catch (VehiculoNoEncotradoExepcion e) {
+            System.out.println("mensaje : " + e.getMessage());
+            VehiculoNoEncotradoExepcion.reintentarEncontrarPlaca(placa);
+            if (i==2) {
+                System.out.println("Demasiados intentos fallidos intente nuevamente");
+                return null;
+            }
+         } 
+        }
         ticket.cerrarTicket();
         reporteRecaudo.agregarSalida(ticket.getValorTotal());
         activosPorPlaca.remove(ticket.getVehiculo().getPlaca());
@@ -92,8 +112,12 @@ public class ParqueaderoService {
         disponibilidad.reportarDisponibilidad();
     }
 
-    public Ticket obtenerTicketActivoPorPlaca (String placa) {
-        return activosPorPlaca.get(placa);
+    public Ticket obtenerTicketActivoPorPlaca (String placa) throws VehiculoNoEncotradoExepcion{
+        if (consultarRegistroPorPlaca(placa)) {
+            return activosPorPlaca.get(placa); 
+        } else {
+            throw new VehiculoNoEncotradoExepcion("EL vehiculo no fue encontrado");
+        }
     }
     
 
@@ -108,15 +132,13 @@ public class ParqueaderoService {
         return placa.trim().toUpperCase();
     }
 
-    private String normalizarYValidarPlaca (String placa , String tipoVehiculo) throws PlacaInvalidaExepcion{
+    private String normalizarYValidarPlaca(String placa , String tipoVehiculo) throws PlacaInvalidaExepcion , DocumentoInvalidoExepcion{
         placa = normalizarFormatoPlaca(placa);
         if (tipoVehiculo== "Bicicleta" && PATRON_NUMERO_DOCUMENTO.matcher(placa).matches()) {
-            
-        }
-        if (!((PATRON_PLACA.matcher(placa).matches() && tipoVehiculo != "Moto")  || (PATRON_PLACA_MOTO.matcher(placa).matches() && tipoVehiculo == "Moto")) ) {
+            throw new DocumentoInvalidoExepcion("El numero de documento es invalido");
+        } else if (!((PATRON_PLACA.matcher(placa).matches() && tipoVehiculo != "Moto")  || (PATRON_PLACA_MOTO.matcher(placa).matches() && tipoVehiculo == "Moto")) ) {
             throw new PlacaInvalidaExepcion(String.format(MSG_PLACA_INVALIDA, placa));
-        }
-        return placa;
+        } else {return placa;}
     }
 
     private String validarMarca(String marca ) throws MarcaInvalidaExepcion{
