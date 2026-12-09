@@ -64,10 +64,13 @@ public class Ticket {
     }
 
     public void setValorTotal(double valorTotal) {
+        if (this.valorTotal<0) {
+            throw new IllegalArgumentException ("El valor total del ticket no puede ser negativo") ;
+        }
         this.valorTotal = valorTotal;
     }
 
-    public boolean isEstadoTicket() {
+    public EstadoTicket isEstadoTicket() {
         return estadoTicket;
     }
 

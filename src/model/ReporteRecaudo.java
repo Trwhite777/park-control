@@ -4,8 +4,8 @@ public class ReporteRecaudo {
     double totalRecaudo;
     int totalVehiculos;
 
-    public void agregarSalida(Ticket ticket) {
-        totalRecaudo += ticket.getValorTotal();
+    public void agregarSalida(double valorTotal) {
+        totalRecaudo += valorTotal;
         totalVehiculos++;
     }
 

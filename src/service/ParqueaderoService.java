@@ -1,17 +1,9 @@
 package service;
 import model.*;
-import java.io.BufferedWriter;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.InvalidPathException;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 import java.util.regex.Pattern;
 
 public class ParqueaderoService {
@@ -22,7 +14,6 @@ public class ParqueaderoService {
     private static final int NUMERO_TICKET_MAXIMO = 10_000;
     private static final String FORMATO_NUMERO_TICKET = "%04d";
 
-
     private static final String MSG_VEHICULO_DUPLICADO =
             "El vehículo con placa %s ya se encuentra dentro del parqueadero.";
     private static final String MSG_PLACA_INVALIDA =
@@ -31,6 +22,7 @@ public class ParqueaderoService {
     private final HashMap<String, Ticket> activosPorPlaca = new HashMap<>();
     private final List<Ticket> historialSalidas = new ArrayList<>();
     private int contadorTickets = 0;
+    private ReporteRecaudo reporteRecaudo =  new ReporteRecaudo();
 
 
     public  Ticket registrarEntrada(String placa, String marca, String tipoVehiculo) {
@@ -39,6 +31,7 @@ public class ParqueaderoService {
         if (activosPorPlaca.containsKey(placa)) {
             throw new IllegalStateException(String.format(MSG_VEHICULO_DUPLICADO, placa));
         } else if (!consultarDisponibilidad(tipoVehiculo)) {
+            return null;
         }
 
         Vehiculo vehiculo;
@@ -65,23 +58,16 @@ public class ParqueaderoService {
     }
 
     public Ticket registrarSalida(String placa) {
-        Ticket ticket = obtenerTicketActivo(placa);
-
+        Ticket ticket = obtenerTicketActivoPorPlaca(placa);
         ticket.cerrarTicket();
-
+        reporteRecaudo.agregarSalida(ticket.getValorTotal());
         activosPorPlaca.remove(ticket.getVehiculo().getPlaca());
         historialSalidas.add(ticket);
-
+        disponibilidad.liberarEspacio(ticket.getTipoVehiculo());
         return ticket;
     }
 
-    public Ticket buscarPorPlaca(String placa) {
-        return obtenerTicketActivo(placa);
-    }
 
-    public List<Ticket> listarActivos() {
-        return new ArrayList<>(activosPorPlaca.values());
-    }
 
     // ---- Disponibilidad Total y por Tipo ----
 
@@ -89,24 +75,24 @@ public class ParqueaderoService {
         disponibilidad.reportarDisponibilidad();
     }
 
-    public Ticket obtenerTicketActivo (String placa) {
+    public Ticket obtenerTicketActivoPorPlaca (String placa) {
         return activosPorPlaca.get(placa);
     }
     
-    public boolean consultarDisponibilidad(String tipoVehiculo) {
-        return disponibilidad.consultarDisponibilidad(tipoVehiculo);
-    }
+
 
     // ---- Reportes ----
 
     public  ReporteRecaudo generarReportes() {
-        ReporteRecaudo reporte = new ReporteRecaudo();
         for (Ticket ticket : historialSalidas) {
-            reporte.agregarSalida(ticket);
+            reporteRecaudo.agregarSalida(ticket.getValorTotal());
         }
-        return reporte;
+        return reporteRecaudo;
     }
 
+    public boolean consultarDisponibilidad(String tipoVehiculo) {
+        return disponibilidad.consultarDisponibilidad(tipoVehiculo);
+    }
 
     // ---- Métodos auxiliares ----
 

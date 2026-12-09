@@ -68,4 +68,23 @@ public class Disponibilidad {
     public void setCantidadMicrobuses(int cantidadMicrobuses) {
         this.cantidadMicrobuses = cantidadMicrobuses;
     }
+
+
+    public void liberarEspacio(String tipoVehiculo) {
+        switch (tipoVehiculo) {
+            case "Moto":
+                setCantidadMotos(cantidadMotos--);
+            case "Carro":
+                setCantidadCarros(cantidadCarros--);
+            case "Camioneta":
+                setCantidadCarros(cantidadCarros--);
+            case "Bicicleta":
+                setCantidadBicicletas(cantidadBicicletas--);
+            case "Microbus":
+                setCantidadMicrobuses(cantidadMicrobuses--);
+            default:
+                System.out.println("Tipo de vehículo no reconocido.");
+        }
+    }
+
 }
