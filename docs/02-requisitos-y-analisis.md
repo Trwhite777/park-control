@@ -3,22 +3,22 @@
 # ¿Qué debe hacer el sistema?
 El sistema **ParkControl** debe automatizar el ciclo completo de atención de vehículos en un parqueadero operado desde la terminal: registrar el ingreso validando la placa y asignando un ticket con hora exacta, controlar los cupos disponibles en tiempo real, permitir la búsqueda y listado de vehículos estacionados, calcular el cobro diferenciado por tipo de vehículo al momento de la salida y generar el reporte consolidado del dinero recaudado en el turno.
 
-## Requisitos Funcionales 
+## Requisitos Funcionales
 | Código | Requisito | Descripción | Prioridad | Criterio de aceptación |
-| :--- | :--- | :--- | :---: | :--- |
+| ------ | --------- | ----------- | --------- | ---------------------- |
 | **RF-01** | Registrar ingreso | El sistema debe permitir registrar placa, marca, tipo de vehículo (`Carro`, `Moto`, `Camioneta`, `Bicicleta`, `Microbús`) y hora exacta de entrada generando un ticket único. | Alta | El vehículo queda registrado como activo, se descuenta 1 cupo disponible y el sistema rechaza placas duplicadas, inválidas o ingresos sin cupo. |
-| **RF-02** | Registrar salida y cobro | El sistema debe calcular el tiempo de permanencia por placa, liquidar la tarifa según el tipo de vehículo (mínimo 1 hora completa) y liberar el cupo. | Alta | Calcula el valor exacto a pagar, elimina el vehículo de los activos y guarda el ticket pagado en el historial de salidas. |
-| **RF-03** | Consultar disponibilidad | El sistema debe mostrar en la terminal la capacidad total, los espacios ocupados y los cupos libres en tiempo real. | Alta | Los cupos libres coinciden exactamente con la resta entre la capacidad máxima y los vehículos activos en ese momento. |
-| **RF-04** | Buscar vehículo | El sistema debe permitir consultar por placa si un vehículo está adentro, mostrando su ticket, hora de ingreso, tiempo transcurrido y valor parcial. | Media | Muestra todos los datos del vehículo si está estacionado o lanza un aviso controlado si la placa no se encuentra en el recinto. |
-| **RF-05** | Listar vehículos activos | El sistema debe desplegar en consola todos los vehículos estacionados actualmente con los datos de su ticket. | Media | Imprime todos los vehículos activos registrados o informa que el parqueadero está vacío sin generar errores. |
-| **RF-06** | Generar reporte de recaudo | El sistema debe calcular el total de vehículos atendidos y la sumatoria de dinero recaudado durante el turno. | Media | El monto total mostrado corresponde exactamente a la suma de los pagos registrados en el historial de salidas. |
+| RF-02 | Registrar salida y cobro | El sistema debe calcular el tiempo de permanencia por placa, liquidar la tarifa según el tipo de vehículo (mínimo 1 hora) y liberar el cupo | Alta | Calcula el valor exacto, elimina el vehículo de activos y guarda el ticket pagado en el historial |
+| RF-03 | Consultar disponibilidad | El sistema debe mostrar en la terminal la capacidad total, los espacios ocupados y los cupos libres en tiempo real | Alta | Los cupos libres coinciden exactamente con la resta entre la capacidad máxima y los vehículos activos |
+| RF-04 | Buscar vehículo | El sistema debe permitir consultar por placa si un vehículo está adentro, mostrando su ticket, hora de ingreso y valor parcial | Media | Muestra los datos del vehículo si está estacionado o lanza un aviso claro si la placa no se encuentra |
+| RF-05 | Listar vehículos activos | El sistema debe desplegar en consola todos los vehículos estacionados actualmente con los datos de su ticket | Media | Imprime todos los vehículos activos o informa que el parqueadero está vacío sin generar errores |
+| RF-06 | Generar reporte de recaudo | El sistema debe calcular el total de vehículos atendidos y la sumatoria de dinero recaudado durante el turno | Media | El monto total corresponde exactamente a la suma de los pagos registrados en el historial de salidas |
 
 ## Requisitos No Funcionales
 | Código | Aspecto | Descripción | Criterio de aceptación |
-| :--- | :--- | :--- | :--- |
-| **RNF-01** | Usabilidad y claridad de mensajes | El sistema debe ofrecer un menú numérico por terminal intuitivo con mensajes claros tanto para confirmaciones como para errores de validación. | El usuario navega sin confusiones y ante datos inválidos recibe un aviso descriptivo sin que el programa se cierre inesperadamente. |
-| **RNF-02** | Organización y mantenimiento | El código debe estructurarse en arquitectura multicapa (`model`, `service`, `exception`, `ui`) aplicando principios de Programación Orientada a Objetos. | Las clases de `model` y `service` están separadas de `Scanner` y `System.out`, permitiendo modificar tarifas o agregar vehículos fácilmente. |
-| **RNF-03** | Compatibilidad y tiempo de respuesta | El programa debe ejecutarse en Java 17 o superior utilizando únicamente librerías estándar y responder al instante en cada consulta. | Compila y corre en la terminal con JDK 17+ sin dependencias externas y resuelve búsquedas por placa en menos de 1 segundo. |
+| ------ | ------- | ----------- | ---------------------- |
+| RNF-01 | Usabilidad y claridad de mensajes | El sistema debe ofrecer un menú por terminal intuitivo con mensajes claros para confirmaciones y errores de validación | El usuario navega sin confusiones y ante datos inválidos recibe un aviso descriptivo sin que el programa se cierre |
+| RNF-02 | Organización del código | El código debe estructurarse en arquitectura multicapa (model, service, exception, ui) aplicando POO | Las clases de model y service están separadas de Scanner y System.out, facilitando el mantenimiento |
+| RNF-03 | Compatibilidad y tiempo de respuesta | El programa debe ejecutarse en Java 17 o superior sin librerías externas y responder al instante en cada consulta | Compila y corre en la terminal con JDK 17+ y resuelve búsquedas por placa en menos de 1 segundo |
 
 # Análisis
 
@@ -42,12 +42,12 @@ El sistema **ParkControl** debe automatizar el ciclo completo de atención de ve
 4. **Cierre y Reporte de Recaudo:** Recorre el historial de tickets finalizados para contabilizar el total de vehículos atendidos y sumar el dinero recaudado durante el turno.
 
 ## Salidas 
-* **Ticket de ingreso:** Comprobante impreso en consola con ID único del ticket, placa, tipo de vehículo, marca y fecha/hora exacta de entrada.
-* **Recibo de pago:** Detalle de liquidación con tiempo total estacionado, tarifa aplicada por hora, valor total cobrado y confirmación de cupo liberado.
-* **Reporte de cupos:** Indicadores de capacidad máxima, espacios ocupados y cupos libres disponibles.
-* **Ficha o listado de vehículos:** Información detallada de un vehículo consultado (incluyendo cobro parcial acumulado) o tabla en consola con todos los vehículos activos.
-* **Consolidado financiero:** Total de vehículos atendidos y suma total recaudada en pesos (`COP`).
-* **Mensajes de retroalimentación:** Confirmaciones claras de éxito o alertas explicativas ante fallos de validación.
+* **Ticket de ingreso:** Comprobante impreso en consola con número consecutivo de 4 dígitos (`0001`), placa normalizada, tipo de vehículo, marca, fecha/hora exacta de entrada y estado `ACTIVO`.
+* **Recibo de pago:** Detalle de liquidación con número de ticket, placa, tipo, tiempo total estacionado en minutos, tarifa por minuto aplicada, valor total cobrado, estado `FINALIZADO` y confirmación de cupo liberado.
+* **Reporte de cupos:** Indicadores en tiempo real de capacidad máxima (`110` espacios), espacios ocupados y cupos libres desglosados por categoría (`Carros/Camionetas`, `Microbuses`, `Motos` y `Bicicletas`).
+* **Ficha o listado de vehículos activos:** Información detallada de un vehículo consultado por placa (incluyendo tiempo transcurrido y cobro parcial acumulado) o listado en consola con todos los vehículos estacionados.
+* **Reporte de recaudo:** Consolidado financiero obtenido desde el mapa de historial de salidas con el total de vehículos atendidos y el dinero recaudado en pesos, tanto general como desglosado por tipo de vehículo.
+* **Mensajes de validación y error:** Confirmaciones de operación exitosa o alertas controladas mediante excepciones personalizadas sin interrumpir la ejecución.
 
 ## Validaciones
 * **V-01 (Formato y normalización de placa):** La placa no puede estar vacía o nula; se convierte automáticamente a mayúsculas, se eliminan espacios y se verifica su longitud/formato válido (o identificador asignado para bicicletas).
@@ -57,7 +57,9 @@ El sistema **ParkControl** debe automatizar el ciclo completo de atención de ve
 * **V-05 (Validación de entradas por consola):** Se controla que los datos numéricos ingresados en el menú o selección de vehículo sean enteros válidos dentro del rango permitido.
 
 ## Reglas del Negocio
-* **RN-01 (Tarifas diferenciadas por categoría):** El cobro por hora se aplica según el tipo de vehículo registrado:
+* **RN-01 (Capacidad máxima segmentada por categoría):** El parqueadero dispone de **110 espacios totales** distribuidos estrictamente así: **30** cupos para `Carro` y `Camioneta`, **10** cupos para `Microbús`, **50** cupos para `Moto` y **20** cupos para `Bicicleta`.
+* **RN-02 (Unicidad y formato de placa):** No se permiten dos tickets con estado `ACTIVO` para una misma placa. Toda placa se normaliza a mayúsculas y sin espacios; los automotores deben cumplir el formato de expresión regular (`ABC123` o `ABC12D`), mientras que las `Bicicletas` están exentas de dicha expresión pero requieren identificador válido.
+* **RN-03 (Tarifas diferenciadas por minuto – Polimorfismo):** El cobro se liquida según la tarifa por minuto asignada a cada tipo de vehículo:
 
 | Vehículo | Tarifa por hora |
 | :--- | :---: |
@@ -67,9 +69,9 @@ El sistema **ParkControl** debe automatizar el ciclo completo de atención de ve
 | **Bicicleta** | `$600 COP` |
 | **Microbús** | `$22.000 COP` |
 
-* **RN-02 (Cobro mínimo de 1 hora y redondeo superior):** Toda estadía entre `1` y `60` minutos se cobra como **1 hora completa**. Superada la primera hora, cualquier fracción de minuto adicional se redondea hacia arriba a la siguiente hora completa.
-* **RN-03 (Inmutabilidad del historial):** Una vez liquidada una salida, el ticket pasa a estado *Finalizado* y no puede ser modificado ni eliminado manualmente, garantizando la integridad del reporte de recaudo.
-* **RN-04 (Liberación condicionada de cupo):** Un espacio del parqueadero únicamente vuelve a estar disponible tras completar exitosamente el proceso de salida y cobro.
+* **RN-04 (Cobro mínimo de 1 minuto):** Si un vehículo registra su salida dentro del mismo minuto de ingreso (estadía de `0` minutos), el sistema facturará obligatoriamente **1 minuto** como tiempo mínimo de permanencia.
+* **RN-05 (Inmutabilidad y trazabilidad en el mapa de historial):** Una vez liquidada una salida, el ticket pasa a estado `FINALIZADO`, se elimina del mapa de activos y se almacena en el **mapa de historial de salidas**, sin posibilidad de modificación o eliminación manual, garantizando la exactitud del reporte de recaudo.
+* **RN-06 (Liberación condicionada de cupo):** Un espacio dentro de la categoría correspondiente únicamente vuelve a quedar disponible tras completar exitosamente el proceso de salida y liquidación.
 
 ## Posibles Eroores
 * **`ParqueaderoLlenoException`:** Se lanza cuando el operador intenta registrar un ingreso y los cupos disponibles son iguales a `0`.
