@@ -26,7 +26,8 @@ public class ParqueaderoService {
 
 
     public  Ticket registrarEntrada (String placa, String marca, String tipoVehiculo) {
-        while (true) {
+        int i =0 ;
+        while (i<3) {
          try {
           placa = normalizarYValidarPlaca(placa, tipoVehiculo);
           if (!consultarDisponibilidad(tipoVehiculo)) {
@@ -47,13 +48,21 @@ public class ParqueaderoService {
         } catch (PlacaInvalidaExepcion e) {
             System.out.println("Mensaje " + e.getMessage());
             PlacaInvalidaExepcion.registrarNuevamentePlaca(PATRON_NUMERO_DOCUMENTO, placa);
+            i++;
         } catch (MarcaInvalidaExepcion e) {
             System.out.println("Mensaje " + e.getMessage());
             MarcaInvalidaExepcion.RegistrarNuevamenteMarca(marca);
+            i++;
         } catch (DocumentoInvalidoExepcion  e) {
             System.out.println("Mensaje " + e.getMessage());
             DocumentoInvalidoExepcion.PreguntarNuevamenteDocumento(PATRON_NUMERO_DOCUMENTO, placa);
+            i++;
         }   
+        }
+
+        if (i==3) {
+            System.out.println("Supero el limite de intentos");
+            return null;
         }
 
         Vehiculo vehiculo;
@@ -74,7 +83,8 @@ public class ParqueaderoService {
                 vehiculo = new Microbus(placa, marca);
                 break;
             default:
-                throw new IllegalArgumentException("Tipo de vehículo no reconocido: " + tipoVehiculo);
+                System.out.println("Tipo de Vehiculo no encontrado");
+                return null;
         }
         Ticket nuevoTicket = new Ticket(generarNumeroTicket(), vehiculo, LocalDateTime.now());
         activosPorPlaca.put(placa, nuevoTicket);
@@ -84,7 +94,8 @@ public class ParqueaderoService {
 
     public Ticket registrarSalida(String placa) {
         Ticket ticket = null;
-        for (int i=0 ; i<3 ; i++) {
+        int i = 0;
+        while (i < 3) {
          try {
             placa = normalizarFormatoPlaca(placa);
             ticket = obtenerTicketActivoPorPlaca(placa);
@@ -92,21 +103,25 @@ public class ParqueaderoService {
          } catch (VehiculoNoEncotradoExepcion e) {
             System.out.println("mensaje : " + e.getMessage());
             VehiculoNoEncotradoExepcion.reintentarEncontrarPlaca(placa);
-            if (i==2) {
-                System.out.println("Demasiados intentos fallidos intente nuevamente");
-                return null;
-            }
-         } catch (PlacaInvalidaExepcion e) {
-            System.out.println("mensaje : " + e.getMessage());
-            PlacaInvalidaExepcion.registrarNuevamentePlaca(placa);
+            i++;
          }
         }
-        ticket.cerrarTicket();
-        reporteRecaudo.agregarSalida(ticket.getValorTotal());
-        activosPorPlaca.remove(ticket.getVehiculo().getPlaca());
-        historialSalidas.put(placa,ticket);
-        disponibilidad.liberarEspacio(ticket.getTipoVehiculo());
-        return ticket;
+
+        if (i==3) {
+            System.out.println("3 INTENTOS FALLIDOS INTENTE NUEVAMENTE");
+            return null;
+        }
+
+        try {
+          ticket.cerrarTicket();
+          reporteRecaudo.agregarSalida(ticket.getValorTotal());
+          activosPorPlaca.remove(ticket.getVehiculo().getPlaca());
+          historialSalidas.put(placa,ticket);
+          disponibilidad.liberarEspacio(ticket.getTipoVehiculo());
+          return ticket;  
+        } catch (IllegalArgumentException e) {
+            System.out.println("Mensaje" + e.getMessage());
+        }
     }
 
     public  boolean consultarRegistroPorPlaca (String placa) {

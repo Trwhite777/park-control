@@ -5,6 +5,9 @@ public class ReporteRecaudo {
     int totalVehiculos;
 
     public void agregarSalida(double valorTotal) {
+        if (valorTotal < 0) {
+        throw new IllegalArgumentException("el valor total no puede ser negativo");
+        }
         totalRecaudo += valorTotal;
         totalVehiculos++;
     }
