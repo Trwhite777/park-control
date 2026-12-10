@@ -70,49 +70,45 @@ public class Disponibilidad {
     }
 
 
-    public void liberarEspacio(String tipoVehiculo) {
-        switch (tipoVehiculo) {
-            case "Moto":
-                setCantidadMotos(cantidadMotos--);
-                break;
-            case "Carro":
-                setCantidadCarros(cantidadCarros--);
-                break;
-            case "Camioneta":
-                setCantidadCarros(cantidadCarros--);
-                break;
-            case "Bicicleta":
-                setCantidadBicicletas(cantidadBicicletas--);
-                break;
-            case "Microbus":
-                setCantidadMicrobuses(cantidadMicrobuses--);
-                break;
-            default:
-                System.out.println("Tipo de vehículo no reconocido.");
-        }
+   public void liberarEspacio(String tipoVehiculo) {
+    switch (tipoVehiculo) {
+        case "Moto":
+            setCantidadMotos(getCantidadMotos() - 1);
+            break;
+        case "Carro":
+        case "Camioneta":
+            setCantidadCarros(getCantidadCarros() - 1);
+            break;
+        case "Bicicleta":
+            setCantidadBicicletas(getCantidadBicicletas() - 1);
+            break;
+        case "Microbus":
+            setCantidadMicrobuses(getCantidadMicrobuses() - 1);
+            break;
+        default:
+            System.out.println("Tipo de vehículo no reconocido.");
     }
+}
 
 
-        public void ocuparEspacio(String tipoVehiculo) {
-        switch (tipoVehiculo) {
-            case "Moto":
-                setCantidadMotos(cantidadMotos++);
-                break;
-            case "Carro":
-                setCantidadCarros(cantidadCarros++);
-                break;
-            case "Camioneta":
-                setCantidadCarros(cantidadCarros++);
-                break;
-            case "Bicicleta":
-                setCantidadBicicletas(cantidadBicicletas++);
-                break;
-            case "Microbus":
-                setCantidadMicrobuses(cantidadMicrobuses++);
-                break;
-            default:
-                System.out.println("Tipo de vehículo no reconocido.");
-        }
+       public void ocuparEspacio(String tipoVehiculo) {
+    switch (tipoVehiculo) {
+        case "Moto":
+            setCantidadMotos(getCantidadMotos() + 1);
+            break;
+        case "Carro":
+        case "Camioneta":
+            setCantidadCarros(getCantidadCarros() + 1);
+            break;
+        case "Bicicleta":
+            setCantidadBicicletas(getCantidadBicicletas() + 1);
+            break;
+        case "Microbus":
+            setCantidadMicrobuses(getCantidadMicrobuses() + 1);
+            break;
+        default:
+            System.out.println("Tipo de vehículo no reconocido.");
     }
+}
 
 }

@@ -1,15 +1,17 @@
 package service;
 import model.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.regex.Pattern;
 
 
 public class ParqueaderoService {
 
     private Disponibilidad disponibilidad = new Disponibilidad();
-    private static final Pattern PATRON_PLACA = Pattern.compile("^[A-Z]{3}[0-9]{2}[A-Z]{1}$");
-    private static final Pattern PATRON_PLACA_MOTO = Pattern.compile("^[A-Z]{3}[0-9]{3}$");
+    private static final Pattern PATRON_PLACA = Pattern.compile("^[A-Z]{3}[0-9]{3}$");
+    private static final Pattern PATRON_PLACA_MOTO = Pattern.compile("^[A-Z]{3}[0-9]{2}[A-Z]$");
     private static final Pattern PATRON_NUMERO_DOCUMENTO = Pattern.compile("^[0-9]{10}$");
     private static final int NUMERO_TICKET_MAXIMO = 10_000;
     private static final String FORMATO_NUMERO_TICKET = "%04d";
@@ -121,6 +123,7 @@ public class ParqueaderoService {
           return ticket;  
         } catch (IllegalArgumentException e) {
             System.out.println("Mensaje" + e.getMessage());
+            return null;
         }
     }
 
@@ -147,6 +150,14 @@ public class ParqueaderoService {
         return disponibilidad.consultarDisponibilidad(tipoVehiculo);
     }
 
+    public List<Ticket> listarActivos() {
+    return new ArrayList<>(activosPorPlaca.values());
+}
+
+public ReporteRecaudo generarReportes() {
+    return reporteRecaudo;
+}
+
     // ---- Métodos auxiliares ----
 
 
@@ -154,14 +165,23 @@ public class ParqueaderoService {
         return placa.trim().toUpperCase();
     }
 
-    private String normalizarYValidarPlaca(String placa , String tipoVehiculo) throws PlacaInvalidaExepcion , DocumentoInvalidoExepcion{
-        placa = normalizarFormatoPlaca(placa);
-        if (!(tipoVehiculo== "Bicicleta" && PATRON_NUMERO_DOCUMENTO.matcher(placa).matches())) {
+   private String normalizarYValidarPlaca(String placa, String tipoVehiculo)
+        throws PlacaInvalidaExepcion, DocumentoInvalidoExepcion {
+    placa = normalizarFormatoPlaca(placa);
+
+    if (tipoVehiculo.equals("Bicicleta")) {
+        if (!PATRON_NUMERO_DOCUMENTO.matcher(placa).matches()) {
             throw new DocumentoInvalidoExepcion("El numero de documento es invalido");
-        } else if (!((PATRON_PLACA.matcher(placa).matches() && tipoVehiculo != "Moto")  || (PATRON_PLACA_MOTO.matcher(placa).matches() && tipoVehiculo == "Moto")) ) {
+        }
+    } else if (tipoVehiculo.equals("Moto")) {
+        if (!PATRON_PLACA_MOTO.matcher(placa).matches()) {
             throw new PlacaInvalidaExepcion(String.format(MSG_PLACA_INVALIDA, placa));
-        } else {return placa;}
+        }
+    } else if (!PATRON_PLACA.matcher(placa).matches()) {
+        throw new PlacaInvalidaExepcion(String.format(MSG_PLACA_INVALIDA, placa));
     }
+    return placa;
+}
 
     private String validarMarca(String marca ) throws MarcaInvalidaExepcion{
         if (marca.isEmpty()) {
