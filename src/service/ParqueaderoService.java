@@ -162,7 +162,7 @@ public ReporteRecaudo generarReportes() {
 
 
     private String normalizarFormatoPlaca(String placa) {
-        return placa.trim().toUpperCase();
+        return placa.replaceAll("\\s+", "").toUpperCase();
     }
 
    private String normalizarYValidarPlaca(String placa, String tipoVehiculo)
