@@ -53,7 +53,6 @@ Construir un aplicativo de consola en Java (ParkControl) bajo arquitectura multi
 | **Desincronización entre UML y código** | Medio | Cambios de última hora en métodos, tarifas o excepciones durante la codificación que dejan desactualizado el diagrama de clases. | Actualizar el archivo editable en draw.io en paralelo con cada *Pull Request* aprobado antes de hacer *merge* a `main`. |
 | **Conflictos de fusión (*merge*) en Git** | Bajo | Sobrescritura accidental de código o documentación cuando varios integrantes editan los mismos archivos simultáneamente. | Trabajar en ramas independientes por funcionalidad/capa y realizar revisión cruzada de *Pull Requests* por el Líder Técnico. |
 | **Entradas inválidas por consola (`Scanner`)** | Bajo | El usuario digita letras en opciones numéricas del menú o deja placas vacías, provocando excepciones de entrada. | Capturar y validar las entradas en `ParqueaderoUI` con bloques `try-catch` se volvera a preguntar hasta que ingrese lo correcto y expresiones regulares en `ParqueaderoService`. |
->>>>>>> docs/01-planeacion
 
 ### Requisitos Funcionales
 
