@@ -49,15 +49,15 @@ public class ParqueaderoService {
             return null;
         } catch (PlacaInvalidaExepcion e) {
             System.out.println("Mensaje " + e.getMessage());
-            PlacaInvalidaExepcion.registrarNuevamentePlaca(PATRON_NUMERO_DOCUMENTO, placa);
+            placa = PlacaInvalidaExepcion.registrarNuevamentePlaca(placa);
             i++;
         } catch (MarcaInvalidaExepcion e) {
             System.out.println("Mensaje " + e.getMessage());
-            MarcaInvalidaExepcion.RegistrarNuevamenteMarca(marca);
+            marca =MarcaInvalidaExepcion.RegistrarNuevamenteMarca(marca);
             i++;
         } catch (DocumentoInvalidoExepcion  e) {
             System.out.println("Mensaje " + e.getMessage());
-            DocumentoInvalidoExepcion.PreguntarNuevamenteDocumento(PATRON_NUMERO_DOCUMENTO, placa);
+            placa = DocumentoInvalidoExepcion.PreguntarNuevamenteDocumento(PATRON_NUMERO_DOCUMENTO, placa);
             i++;
         }   
         }
