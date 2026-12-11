@@ -67,7 +67,6 @@ public class ParqueaderoUI {
         return leerEntero("Seleccione una opción (1-7): ", 1, OPCION_SALIR);
     }
 
-    /** Ejecuta la opción elegida; un error inesperado no cierra el programa (RNF-01). */
     private void procesarOpcion(int opcion) {
         try {
             switch (opcion) {
