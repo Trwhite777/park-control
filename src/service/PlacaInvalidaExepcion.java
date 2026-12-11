@@ -20,10 +20,7 @@ public class PlacaInvalidaExepcion extends Exception{
 
     static String registrarNuevamentePlaca (String placa) {
         Scanner scanner = new Scanner(System.in);
-        while (!patron.matcher(placa).matches()) {
-            System.out.println("Numero De documento invalido Ingrese nuevamente");
-            placa = scanner.nextLine();
-        }
+        placa = scanner.nextLine();
         return placa;
     }
 
