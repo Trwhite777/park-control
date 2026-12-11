@@ -12,10 +12,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Scanner;
 
-/**
- * Capa de presentación de ParkControl: menú por consola.
- * Solo pide datos y muestra resultados; las reglas de negocio viven en ParqueaderoService.
- */
 public class ParqueaderoUI {
 
     private static final Locale LOCALE_CO = Locale.forLanguageTag("es-CO");
@@ -47,12 +43,14 @@ public class ParqueaderoUI {
             procesarOpcion(opcion);
         } while (opcion != OPCION_SALIR);
 
-        mostrarMensaje("\nGracias por usar ParkControl. ¡Hasta pronto!");
+        mostrarLineaEnBlanco();
+        mostrarMensaje("Gracias por usar ParkControl. ¡Hasta pronto!");
         scanner.close();
     }
 
     public void mostrarMenu() {
-        mostrarMensaje("\n" + LINEA_SIMPLE);
+        mostrarLineaEnBlanco();
+        mostrarMensaje(LINEA_SIMPLE);
         mostrarMensaje("                MENÚ PRINCIPAL");
         mostrarMensaje(LINEA_SIMPLE);
         mostrarMensaje("1. Registrar ingreso de vehículo");
@@ -69,7 +67,6 @@ public class ParqueaderoUI {
         return leerEntero("Seleccione una opción (1-7): ", 1, OPCION_SALIR);
     }
 
-    /** Ejecuta la opción elegida; un error inesperado no cierra el programa (RNF-01). */
     private void procesarOpcion(int opcion) {
         try {
             switch (opcion) {
@@ -83,7 +80,8 @@ public class ParqueaderoUI {
                 default -> mostrarMensaje("[ERROR] Opción no válida.");
             }
         } catch (RuntimeException e) {
-            mostrarMensaje("\n[ERROR] " + e.getMessage());
+            mostrarLineaEnBlanco();
+            mostrarMensaje("[ERROR] " + e.getMessage());
         }
     }
 
@@ -91,7 +89,8 @@ public class ParqueaderoUI {
 
     // RF-01
     private void registrarIngreso() {
-        mostrarMensaje("\n--- REGISTRAR INGRESO ---");
+        mostrarLineaEnBlanco();
+        mostrarMensaje("--- REGISTRAR INGRESO ---");
         mostrarMensaje("Categoría: 1. Carro  2. Moto  3. Camioneta  4. Bicicleta  5. Microbús");
         int categoria = leerEntero("Seleccione la categoría (1-5): ", 1, 5);
         String tipoVehiculo = obtenerTipoVehiculo(categoria);
@@ -102,10 +101,10 @@ public class ParqueaderoUI {
         String placa = leerTexto(mensajePlaca);
         String marca = leerTexto("Marca del vehículo: ");
 
-        // El service valida, informa sus propios errores y devuelve null si no pudo registrar
         Ticket ticket = service.registrarEntrada(placa, marca, tipoVehiculo);
         if (ticket == null) {
-            mostrarMensaje("\nNo se pudo registrar el ingreso.");
+            mostrarLineaEnBlanco();
+            mostrarMensaje("No se pudo registrar el ingreso.");
             return;
         }
         mostrarTicketIngreso(ticket);
@@ -113,12 +112,14 @@ public class ParqueaderoUI {
 
     // RF-02
     private void registrarSalida() {
-        mostrarMensaje("\n--- REGISTRAR SALIDA ---");
+        mostrarLineaEnBlanco();
+        mostrarMensaje("--- REGISTRAR SALIDA ---");
         String placa = leerTexto("Placa del vehículo que sale: ");
 
         Ticket ticket = service.registrarSalida(placa);
         if (ticket == null) {
-            mostrarMensaje("\nNo se pudo registrar la salida.");
+            mostrarLineaEnBlanco();
+            mostrarMensaje("No se pudo registrar la salida.");
             return;
         }
         mostrarReciboPago(ticket);
@@ -126,20 +127,23 @@ public class ParqueaderoUI {
 
     // RF-03
     private void mostrarDisponibilidad() {
-        mostrarMensaje("\n--- DISPONIBILIDAD DE CUPOS ---");
+        mostrarLineaEnBlanco();
+        mostrarMensaje("--- DISPONIBILIDAD DE CUPOS ---");
         service.reportarEspaciosOcupados();
     }
 
     // RF-04
     private void buscarVehiculo() {
-        mostrarMensaje("\n--- BUSCAR VEHÍCULO ---");
+        mostrarLineaEnBlanco();
+        mostrarMensaje("--- BUSCAR VEHÍCULO ---");
         String placa = leerTexto("Placa a consultar: ");
 
         try {
             Ticket ticket = service.obtenerTicketActivoPorPlaca(placa.toUpperCase());
             Duration transcurrido = Duration.between(ticket.getHoraEntrada(), LocalDateTime.now());
 
-            mostrarMensaje("\nVehículo ESTACIONADO");
+            mostrarLineaEnBlanco();
+            mostrarMensaje("Vehículo ESTACIONADO");
             mostrarMensaje(LINEA_SIMPLE);
             mostrarMensaje("Ticket             : " + ticket.getNumero());
             mostrarMensaje("Placa              : " + ticket.getVehiculo().getPlaca());
@@ -150,14 +154,16 @@ public class ParqueaderoUI {
             mostrarMensaje("Valor parcial      : " + formatearPesos(calcularValorParcial(ticket)));
             mostrarMensaje(LINEA_SIMPLE);
         } catch (VehiculoNoEncotradoExepcion e) {
-            mostrarMensaje("\n[AVISO] " + e.getMessage());
+            mostrarLineaEnBlanco();
+            mostrarMensaje("[AVISO] " + e.getMessage());
         }
     }
 
     // RF-05
     private void listarActivos() {
         List<Ticket> activos = service.listarActivos();
-        mostrarMensaje("\n--- VEHÍCULOS ACTIVOS ---");
+        mostrarLineaEnBlanco();
+        mostrarMensaje("--- VEHÍCULOS ACTIVOS ---");
 
         if (activos.isEmpty()) {
             mostrarMensaje("El parqueadero está vacío.");
@@ -182,7 +188,8 @@ public class ParqueaderoUI {
     private void mostrarReporte() {
         ReporteRecaudo reporte = service.generarReportes();
 
-        mostrarMensaje("\n--- REPORTE DE RECAUDO DEL TURNO ---");
+        mostrarLineaEnBlanco();
+        mostrarMensaje("--- REPORTE DE RECAUDO DEL TURNO ---");
         mostrarMensaje("Vehículos atendidos : " + reporte.getTotalVehiculos());
         mostrarMensaje("Total recaudado     : " + formatearPesos(reporte.getTotalRecaudo()));
     }
@@ -193,8 +200,13 @@ public class ParqueaderoUI {
         System.out.println(texto);
     }
 
+    public void mostrarLineaEnBlanco() {
+        System.out.println();
+    }
+
     public void mostrarTicketIngreso(Ticket ticket) {
-        mostrarMensaje("\n" + LINEA_DOBLE);
+        mostrarLineaEnBlanco();
+        mostrarMensaje(LINEA_DOBLE);
         mostrarMensaje("            TICKET DE INGRESO");
         mostrarMensaje(LINEA_DOBLE);
         mostrarMensaje("Ticket : " + ticket.getNumero());
@@ -209,7 +221,8 @@ public class ParqueaderoUI {
     public void mostrarReciboPago(Ticket ticket) {
         long tarifaPorHora = Math.round(ticket.getVehiculo().getTarifaPorMinuto() * MINUTOS_POR_HORA);
 
-        mostrarMensaje("\n" + LINEA_DOBLE);
+        mostrarLineaEnBlanco();
+        mostrarMensaje(LINEA_DOBLE);
         mostrarMensaje("              RECIBO DE PAGO");
         mostrarMensaje(LINEA_DOBLE);
         mostrarMensaje("Ticket          : " + ticket.getNumero());
@@ -231,7 +244,6 @@ public class ParqueaderoUI {
         return scanner.nextLine().trim();
     }
 
-    /** V-05: solo acepta enteros dentro del rango; repite la pregunta si es inválido. */
     private int leerEntero(String mensaje, int minimo, int maximo) {
         while (true) {
             String entrada = leerTexto(mensaje);
@@ -249,7 +261,6 @@ public class ParqueaderoUI {
 
     // ============================ AUXILIARES ============================
 
-    /** Los textos coinciden con el switch de ParqueaderoService.registrarEntrada. */
     private String obtenerTipoVehiculo(int categoria) {
         return switch (categoria) {
             case 1 -> "Carro";
