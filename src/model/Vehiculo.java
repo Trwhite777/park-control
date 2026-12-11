@@ -1,8 +1,8 @@
 package model;
 public abstract class  Vehiculo {
+    private static final String TIPO = "Vehiculo";
     private String placa;
     private String marca;
-
 
 
     public Vehiculo(String placa , String marca) {
@@ -28,4 +28,6 @@ public abstract class  Vehiculo {
     }
 
     public abstract double getTarifaPorMinuto();
+
+    public abstract String getTipo();
 }

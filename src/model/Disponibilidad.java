@@ -20,16 +20,16 @@ public class Disponibilidad {
     }
 
     public boolean consultarDisponibilidad(String tipoVehiculo) {
-        switch (tipoVehiculo.toLowerCase()) {
-            case "moto":
+        switch (tipoVehiculo) {
+            case "Moto":
                 return getCantidadMotos() < CAPACIDADMAXIMAMOTOS;
-            case "carro":
+            case "Carro":
                 return getCantidadCarros() < CAPACIDADMAXIMACARROS;
-            case "camioneta":
+            case "Camioneta":
                 return getCantidadCarros() < CAPACIDADMAXIMACARROS;
-            case "bicicleta":
+            case "Bicicleta":
                 return getCantidadBicicletas() < CAPACIDADMAXIMABICICLETAS;
-            case "microbus":
+            case "Microbus":
                 return getCantidadMicrobuses() < CAPACIDADMAXIMAMICROBUSES;
             default:
                 System.out.println("Tipo de vehículo no reconocido.");
@@ -68,4 +68,47 @@ public class Disponibilidad {
     public void setCantidadMicrobuses(int cantidadMicrobuses) {
         this.cantidadMicrobuses = cantidadMicrobuses;
     }
+
+
+   public void liberarEspacio(String tipoVehiculo) {
+    switch (tipoVehiculo) {
+        case "Moto":
+            setCantidadMotos(getCantidadMotos() - 1);
+            break;
+        case "Carro":
+        case "Camioneta":
+            setCantidadCarros(getCantidadCarros() - 1);
+            break;
+        case "Bicicleta":
+            setCantidadBicicletas(getCantidadBicicletas() - 1);
+            break;
+        case "Microbus":
+            setCantidadMicrobuses(getCantidadMicrobuses() - 1);
+            break;
+        default:
+            System.out.println("Tipo de vehículo no reconocido.");
+    }
+}
+
+
+       public void ocuparEspacio(String tipoVehiculo) {
+    switch (tipoVehiculo) {
+        case "Moto":
+            setCantidadMotos(getCantidadMotos() + 1);
+            break;
+        case "Carro":
+        case "Camioneta":
+            setCantidadCarros(getCantidadCarros() + 1);
+            break;
+        case "Bicicleta":
+            setCantidadBicicletas(getCantidadBicicletas() + 1);
+            break;
+        case "Microbus":
+            setCantidadMicrobuses(getCantidadMicrobuses() + 1);
+            break;
+        default:
+            System.out.println("Tipo de vehículo no reconocido.");
+    }
+}
+
 }

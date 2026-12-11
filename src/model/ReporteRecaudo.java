@@ -4,8 +4,11 @@ public class ReporteRecaudo {
     double totalRecaudo;
     int totalVehiculos;
 
-    public void agregarSalida(Ticket ticket) {
-        totalRecaudo += ticket.getValorTotal();
+    public void agregarSalida(double valorTotal) {
+        if (valorTotal < 0) {
+        throw new IllegalArgumentException("el valor total no puede ser negativo");
+        }
+        totalRecaudo += valorTotal;
         totalVehiculos++;
     }
 
