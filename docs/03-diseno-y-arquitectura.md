@@ -100,4 +100,4 @@ El paquete service contiene diferentes clases de excepciones que permiten contro
 Estas clases heredan de Exception y permiten manejar los errores que pueden presentarse durante la ejecución del sistema.
 
 
-https://app.diagrams.net/#G1zMpetTGXcTwO_b0R00uOZP69fo4XDeka#%7B%22pageId%22%3A%22AzdMNf6hVdc-iUAwnFC-%22%7D
+https://drive.google.com/file/d/1zMpetTGXcTwO_b0R00uOZP69fo4XDeka/view?usp=sharing
