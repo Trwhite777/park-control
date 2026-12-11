@@ -7,10 +7,10 @@ En los parqueaderos tradicionales que operan con registros manuales en papel o p
  Implementar un sistema de software estructurado en capas (Modelo, Servicio, Presentación) que centralice la operación mediante validaciones estrictas de placas, asignación automática de tickets con marca de tiempo (LocalDateTime), cálculo polimórfico de tarifas y manejo controlado de excepciones personalizadas.
 
 ## Roles
-1. *Líder Técnico y Arquitecto:* Diseño de arquitectura multicapa y diagramas UML; administración de GitHub, ramas y revisión de Pull Requests.
-2. *Desarrollador de Modelo (POO):* Implementación de jerarquía (Vehiculo, Carro, Moto, Bicicleta, Ticket), encapsulamiento y polimorfismo.
+1. *Arquitecto y Documentación:* Diseño de arquitectura multicapa y diagramas UML; administración de GitHub, ramas y revisión de Pull Requests.
+2. *Líder Técnico - Desarrollador de Modelo (POO):* Implementación de jerarquía (Vehiculo, Carro, Moto, Bicicleta, Ticket), encapsulamiento y polimorfismo.
 3. *Desarrollador de Servicio y Datos:* Lógica de negocio en ParqueaderoService, estructuras de datos (Map, List), validaciones regex y excepciones personalizadas.
-4. *Ingeniero QA y Documentación:* Interfaz de usuario (ui), pruebas unitarias con JUnit 5, documento SRS y manual técnico (README.md).
+4. *Ingeniero QA y Documentación:* Interfaz de usuario (ui), pruebas unitarias con JUnit 5, documento, manual técnico (README.md) y apoyo a los demás.
 
 ## Objetivo General
 Construir un aplicativo de consola en Java (ParkControl) bajo arquitectura multicapa y Programación Orientada a Objetos, que permita automatizar el registro de ingresos y salidas, el control de cupos y la liquidación exacta de tarifas de un parqueadero, garantizando la integridad de los datos mediante validaciones, pruebas unitarias y control de versiones en Git/GitHub.
@@ -33,39 +33,44 @@ Construir un aplicativo de consola en Java (ParkControl) bajo arquitectura multi
 
 ## Integrantes
 
-1. ***Alba Yirerth Hernández Guerra 0192783 - Ingeniero QA y Documentación y apoyo a los demás.***
-2. ***Emmanuel David Blanco Cardenas 0192809 – Desarrollador de Modelo (POO).***
+1. ***Alba Yirerth Hernández Guerra 0192783 - Ingeniero QA y Documentación.***
+2. ***Emmanuel David Blanco Cardenas 0192809 – Líder Técnico - Desarrollador de Modelo (POO).***
 3. ***Diego Alejandro Sánchez Peñaranda 0192877 – Desarrollador de Servicio y Datos.***
-4. ***Kener Leandro Becerra Quintero 0192790 - Líder Técnico y Arquitecto.***
+4. ***Kener Leandro Becerra Quintero 0192790 - Arquitecto y Documentación.***
 
 ## Cronograma 
-1. *.Análisis y Diseño (23 nov – 25 nov):* Documento SRS, Diagrama UML y repositorio inicializado. Líder Técnico y Ingeniero QA.
-2. *Desarrollo del Modelo y Datos (26 nov – 28 nov):* Codificación de la jerarquía POO, implementación de encapsulamiento, herencia y polimorfismo en tarifas y configuración de excepciones personalizadas. Desarrollador de Modelo, Desarrollador de Servicio y Líder Técnico.
-3. *Lógica de Negocio y Consola (29 nov – 01 dic):* Sistema funcional ejecutable por terminal en rama de integración. Todos los integrantes.
-4. *Pruebas, Documentación y Cierre (02 dic – 04 dic):* Entrega Final (v1.0.0) en main con pruebas en verde. Ingeniero QA.
+1. *.Análisis y Diseño (23 nov – 26 nov):* Documento, Diagrama UML y repositorio inicializado. Líder Técnico y Ingeniero QA.
+2. *Desarrollo del Modelo y Datos (27 nov – 8 dic):* Codificación de la jerarquía POO, implementación de encapsulamiento, herencia y polimorfismo en tarifas y configuración de excepciones personalizadas. Desarrollador de Modelo, Desarrollador de Servicio y Líder Técnico.
+3. *Lógica de Negocio y Consola (9 dic):* Sistema funcional ejecutable por terminal en rama de integración. Todos los integrantes.
+4. *Pruebas, Documentación y Cierre (9 dic – 10 dic):* Entrega Final (v1.0.0) en main con pruebas en verde. Ingeniero QA.
 
 ## Riesgos Principales
-| Riesgo | Probabilidad | Impacto | Acción preventiva |
-| -------| -------------| -------- | ---------------- |
-| Integrar el código únicamente al final | Alta | Alto | Integrar y probar avances durante el desarrollo mediante ramas por funcionalidad y Pull Requests diarios |
-| Plazo ajustado de ejecución (11 días al 4 de diciembre) | Alta | Alto | Dividir el trabajo en entregables cortos de 2 a 3 días y congelar el alcance en las 6 funciones esenciales |
-| Errores en cálculo de tarifas o entradas por consola | Media | Alto | Validar lecturas de Scanner con try-catch y cubrir casos límite de tiempo con pruebas unitarias en JUnit |
-| Cruce de horarios o retrasos de algún integrante | Media | Alto | Definir desde el inicio las firmas exactas de clases y métodos para programar cada capa en paralelo sin bloqueos |
 
-## Requisitos Funcionales
-| Código | Requisito | Descripción | Prioridad | Criterio de aceptación |
-| ------ | --------- | ----------- | --------- | ---------------------- |
-| **RF-01** | Registrar ingreso | El sistema debe permitir registrar placa, marca, tipo de vehículo (`Carro`, `Moto`, `Camioneta`, `Bicicleta`, `Microbús`) y hora exacta de entrada generando un ticket único. | Alta | El vehículo queda registrado como activo, se descuenta 1 cupo disponible y el sistema rechaza placas duplicadas, inválidas o ingresos sin cupo. |
-| RF-02 | Registrar salida y cobro | El sistema debe calcular el tiempo de permanencia por placa, liquidar la tarifa según el tipo de vehículo (mínimo 1 hora) y liberar el cupo | Alta | Calcula el valor exacto, elimina el vehículo de activos y guarda el ticket pagado en el historial |
-| RF-03 | Consultar disponibilidad | El sistema debe mostrar en la terminal la capacidad total, los espacios ocupados y los cupos libres en tiempo real | Alta | Los cupos libres coinciden exactamente con la resta entre la capacidad máxima y los vehículos activos |
-| RF-04 | Buscar vehículo | El sistema debe permitir consultar por placa si un vehículo está adentro, mostrando su ticket, hora de ingreso y valor parcial | Media | Muestra los datos del vehículo si está estacionado o lanza un aviso claro si la placa no se encuentra |
-| RF-05 | Listar vehículos activos | El sistema debe desplegar en consola todos los vehículos estacionados actualmente con los datos de su ticket | Media | Imprime todos los vehículos activos o informa que el parqueadero está vacío sin generar errores |
-| RF-06 | Generar reporte de recaudo | El sistema debe calcular el total de vehículos atendidos y la sumatoria de dinero recaudado durante el turno | Media | El monto total corresponde exactamente a la suma de los pagos registrados en el historial de salidas |
+| Riesgo Identificado | Nivel de Impacto | Consecuencia Potencial | Estrategia de Mitigación |
+| :------------------ | :--------------: | :--------------------- | :----------------------- |
+| **Pérdida de datos por cierre inesperado** | Alto | Al operar exclusivamente en memoria, un cierre abrupto o fallo de energía borra los tickets activos. | Implementar exportación periódica del historial de salidas a formato CSV y manejo controlado de excepciones. |
+| **Cobro en `$0` por estadías cortas** | Medio | Si un vehículo entra y sale dentro del mismo minuto durante pruebas o giros rápidos, el cálculo de tiempo puede resultar en `$0`. | Aplicar la regla de negocio de cobro mínimo de 1 unidad de tiempo (1 minuto/fracción) al liquidar el ticket. |
+| **Desincronización entre UML y código** | Medio | Cambios de última hora en métodos, tarifas o excepciones durante la codificación que dejan desactualizado el diagrama de clases. | Actualizar el archivo editable en draw.io en paralelo con cada *Pull Request* aprobado antes de hacer *merge* a `main`. |
+| **Conflictos de fusión (*merge*) en Git** | Bajo | Sobrescritura accidental de código o documentación cuando varios integrantes editan los mismos archivos simultáneamente. | Trabajar en ramas independientes por funcionalidad/capa y realizar revisión cruzada de *Pull Requests* por el Líder Técnico. |
+| **Entradas inválidas por consola (`Scanner`)** | Bajo | El usuario digita letras en opciones numéricas del menú o deja placas vacías, provocando excepciones de entrada. | Capturar y validar las entradas en `ParqueaderoUI` con bloques `try-catch` se volvera a preguntar hasta que ingrese lo correcto y expresiones regulares en `ParqueaderoService`. |
 
-## Requisitos No Funcionales
-| Código | Aspecto | Descripción | Criterio de aceptación |
-| ------ | ------- | ----------- | ---------------------- |
-| RNF-01 | Usabilidad y claridad de mensajes | El sistema debe ofrecer un menú por terminal intuitivo con mensajes claros para confirmaciones y errores de validación | El usuario navega sin confusiones y ante datos inválidos recibe un aviso descriptivo sin que el programa se cierre |
-| RNF-02 | Organización del código | El código debe estructurarse en arquitectura multicapa (model, service, exception, ui) aplicando POO | Las clases de model y service están separadas de Scanner y System.out, facilitando el mantenimiento |
-| RNF-03 | Compatibilidad y tiempo de respuesta | El programa debe ejecutarse en Java 17 o superior sin librerías externas y responder al instante en cada consulta | Compila y corre en la terminal con JDK 17+ y resuelve búsquedas por placa en menos de 1 segundo |
+### Requisitos Funcionales
+
+* **RF-01 – Registrar ingreso de vehículo:** El sistema debe solicitar el tipo de vehículo (`Carro`, `Moto`, `Camioneta`, `Bicicleta` o `Microbús`), su placa y marca; normalizar la placa en mayúsculas, validar su formato mediante expresión regular (exceptuando las bicicletas), verificar que no esté duplicado adentro, comprobar disponibilidad de cupo en su categoría y emitir un ticket único numerado (`0001` en adelante) con estado `ACTIVO` y marca de tiempo, manteniendo un mapa de vehículos activos y un mapa dedicado para registrar el historial de salidas del parqueadero.
+* **RF-02 – Registrar salida y liquidar tarifa:** El sistema debe permitir registrar la salida a partir de la placa, calcular la duración exacta de permanencia en minutos, aplicar polimórficamente la tarifa por minuto correspondiente a su tipo, cambiar el estado del ticket a `FINALIZADO`, liberar el cupo en su categoría y trasladar el registro al historial de salidas.
+* **RF-03 – Consultar disponibilidad en tiempo real:** El sistema debe mostrar la capacidad máxima total del parqueadero (`110` espacios), los espacios ocupados y los cupos libres (`Carros/Camionetas`: 30, `Microbuses`: 10, `Motos`: 50 y `Bicicletas`: 20).
+* **RF-04 – Buscar vehículo activo por placa:** El sistema debe permitir consultar un vehículo que se encuentre actualmente dentro del recinto mediante su placa, mostrando los datos de su ticket activo, hora de entrada, tiempo transcurrido y el valor parcial acumulado hasta el momento.
+* **RF-05 – Listar vehículos activos:** El sistema debe listar todos los vehículos que permanecen estacionados en el parqueadero, indicando su número de ticket, placa, tipo de vehículo, marca y hora de ingreso.
+* **RF-06 – Generar reporte de recaudo:** El sistema debe consolidar la información de los tickets finalizados para mostrar el total de vehículos atendidos durante el turno y el monto total recaudado, permitiendo desglosar los ingresos por tipo de vehículo.
+
+---
+
+### Requisitos No Funcionales
+
+* **RNF-01 – Arquitectura y Modularidad:** El software debe estructurarse bajo una arquitectura multicapa, garantizando que la lectura por teclado (`Scanner`) y las salidas por consola (`System.out`) se ubiquen únicamente en la capa de presentación.
+* **RNF-02 – Paradigma Orientado a Objetos:** El dominio debe aplicar abstracción mediante la clase base, herencia en sus cinco subclases especializadas, encapsulamiento de atributos y polimorfismo para el cálculo de tarifas.
+* **RNF-03 – Tecnología y Portabilidad:** El aplicativo debe desarrollarse en **Java (JDK 17 o superior)** utilizando exclusivamente la librería estándar, sin dependencias externas ni motores de bases de datos.
+* **RNF-04 – Manejo de Errores y Robustez:** El sistema debe controlar los flujos alternativos y errores de negocio mediante excepciones personalizadas y validación de entradas por consola para evitar cierres abruptos.
+* **RNF-05 – Rendimiento y Estructuras en Memoria:** Las operaciones de inserción, búsqueda y consulta deben gestionarse en memoria mediante estructuras `Map` tanto para el control de vehículos activos por placa como para el registro indexado del historial de salidas del parqueadero.
+* **RNF-06 – Calidad y Mantenibilidad:** El código debe contar con pruebas unitarias automatizadas sobre la capa de servicio y mantener coherencia directa con el diagrama de clases UML y la documentación técnica del repositorio.
 
