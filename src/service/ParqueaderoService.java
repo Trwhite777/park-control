@@ -184,7 +184,7 @@ public ReporteRecaudo generarReportes() {
 }
 
     private String validarMarca(String marca ) throws MarcaInvalidaExepcion{
-        if (marca.isEmpty()) {
+        if (marca.replaceAll("\\s+", "").isEmpty()) {
             throw new MarcaInvalidaExepcion ("La marca no pede estar vacia");
         } 
         return marca;
