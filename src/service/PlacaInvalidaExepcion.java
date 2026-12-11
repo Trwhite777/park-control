@@ -18,4 +18,10 @@ public class PlacaInvalidaExepcion extends Exception{
         return placa;
     }
 
+    static String registrarNuevamentePlaca (String placa) {
+        Scanner scanner = new Scanner(System.in);
+        placa = scanner.nextLine();
+        return placa;
+    }
+
 }

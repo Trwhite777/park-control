@@ -17,20 +17,18 @@ Desarrollar un sistema de gestión en memoria con estructura modular (`model`, `
 
 ## 4. Integrantes y responsabilidades
 1. ***Alba Yirerth Hernández Guerra 0192783 - Ingeniero QA y Documentación y apoyo a los demás.***
-2. ***Emmanuel David Blanco Cardenas 0192809 – Desarrollador de Modelo (POO).***
+2. ***Emmanuel David Blanco Cardenas 0192809 – Líder Técnico - Desarrollador de Modelo (POO).***
 3. ***Diego Alejandro Sánchez Peñaranda 0192877 – Desarrollador de Servicio y Datos.***
-4. ***Kener Leandro Becerra Quintero 0192790 - Líder Técnico y Arquitecto.***
+4. ***Kener Leandro Becerra Quintero 0192790 - Arquitecto - Documentación.***
 
 ## 5. Funcionalidades principales
 * **Registro de ingreso de vehículos:** Valida y normaliza la placa en mayúsculas, verifica que el vehículo no esté duplicado adentro, comprueba la disponibilidad según su categoría (`30` carros/camionetas, `10` microbuses, `50` motos y `20` bicicletas) y genera un ticket único numerado (`0001` en adelante) con fecha y hora exacta de entrada.
-* **Registro de salida y liquidación polimórfica:** Calcula el tiempo exacto de permanencia del vehículo, aplica automáticamente la tarifa correspondiente según su subclase (`Carro`, `Moto`, `Camioneta`, `Bicicleta` o `Microbús`), libera el cupo y traslada el ticket cerrado al historial de salidas.
+* **Registro de salida y liquidación:** Calcula el tiempo exacto de permanencia del vehículo, aplica automáticamente la tarifa correspondiente según su subclase (`Carro`, `Moto`, `Camioneta`, `Bicicleta` o `Microbús`), libera el cupo y traslada el ticket cerrado al historial de salidas.
 * **Consulta de disponibilidad en tiempo real:** Muestra los espacios ocupados y los cupos libres desglosados por cada categoría de vehículo.
 * **Búsqueda y listado de vehículos activos:** Permite localizar un vehículo estacionado mediante su placa para consultar su ticket y cobro parcial acumulado, o listar todos los vehículos presentes en el recinto.
 * **Reporte de recaudo y exportación CSV:** Consolida el total de vehículos atendidos y el dinero recaudado durante el turno, con opción para exportar el historial completo de salidas a un archivo.
 
 ## 6. Arquitectura utilizada
-
-## Arquitectura del Sistema
 
 **ParkControl** utiliza una **Arquitectura Multicapa** que separa responsabilidades en paquetes independientes dentro de `src/`:
 
@@ -152,6 +150,8 @@ Bicicletas: 20 disponibles
 Microbuses: 10 disponibles
 ```
 ## 11. Enlace del diagrama UML
+
+link: https://app.diagrams.net/#G1zMpetTGXcTwO_b0R00uOZP69fo4XDeka#%7B%22pageId%22%3A%22AzdMNf6hVdc-iUAwnFC-%22%7D
 
 ## 12. Estado Actual del Proyecto
 

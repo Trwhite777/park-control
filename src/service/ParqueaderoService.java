@@ -49,15 +49,15 @@ public class ParqueaderoService {
             return null;
         } catch (PlacaInvalidaExepcion e) {
             System.out.println("Mensaje " + e.getMessage());
-            PlacaInvalidaExepcion.registrarNuevamentePlaca(PATRON_NUMERO_DOCUMENTO, placa);
+            placa = PlacaInvalidaExepcion.registrarNuevamentePlaca(placa);
             i++;
         } catch (MarcaInvalidaExepcion e) {
             System.out.println("Mensaje " + e.getMessage());
-            MarcaInvalidaExepcion.RegistrarNuevamenteMarca(marca);
+            marca =MarcaInvalidaExepcion.RegistrarNuevamenteMarca(marca);
             i++;
         } catch (DocumentoInvalidoExepcion  e) {
             System.out.println("Mensaje " + e.getMessage());
-            DocumentoInvalidoExepcion.PreguntarNuevamenteDocumento(PATRON_NUMERO_DOCUMENTO, placa);
+            placa = DocumentoInvalidoExepcion.PreguntarNuevamenteDocumento(PATRON_NUMERO_DOCUMENTO, placa);
             i++;
         }   
         }
@@ -104,7 +104,7 @@ public class ParqueaderoService {
             break;
          } catch (VehiculoNoEncotradoExepcion e) {
             System.out.println("mensaje : " + e.getMessage());
-            VehiculoNoEncotradoExepcion.reintentarEncontrarPlaca(placa);
+            placa = VehiculoNoEncotradoExepcion.reintentarEncontrarPlaca(placa);
             i++;
          }
         }
@@ -162,7 +162,7 @@ public ReporteRecaudo generarReportes() {
 
 
     private String normalizarFormatoPlaca(String placa) {
-        return placa.trim().toUpperCase();
+        return placa.replaceAll("\\s+", "").toUpperCase();
     }
 
    private String normalizarYValidarPlaca(String placa, String tipoVehiculo)
@@ -184,7 +184,7 @@ public ReporteRecaudo generarReportes() {
 }
 
     private String validarMarca(String marca ) throws MarcaInvalidaExepcion{
-        if (marca.isEmpty()) {
+        if (marca.replaceAll("\\s+", "").isEmpty()) {
             throw new MarcaInvalidaExepcion ("La marca no pede estar vacia");
         } 
         return marca;
