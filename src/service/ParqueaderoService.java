@@ -104,7 +104,7 @@ public class ParqueaderoService {
             break;
          } catch (VehiculoNoEncotradoExepcion e) {
             System.out.println("mensaje : " + e.getMessage());
-            VehiculoNoEncotradoExepcion.reintentarEncontrarPlaca(placa);
+            placa = VehiculoNoEncotradoExepcion.reintentarEncontrarPlaca(placa);
             i++;
          }
         }
